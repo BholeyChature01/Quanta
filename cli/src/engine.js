@@ -15,14 +15,15 @@ export function lineSplitter(onLine) {
   };
 }
 
+// Idle OpenMP threads sleep instead of spin: ~4x less engine CPU, same latency (CLAUDE.md §2).
+export const engineEnv = () => ({ OMP_WAIT_POLICY: 'PASSIVE', ...process.env });
+
 /**
  * Spawns the engine ([exe, ...args]). onEvent(obj) per JSON line on stdout; stderr is passed to
  * our stderr; onExit({code, signal}) once. Returns {write(line), stop(), running()}.
  */
 export function spawnEngine(cmd, { onEvent, onExit }) {
-  // Idle OpenMP threads sleep instead of spin: ~4x less engine CPU, same latency (CLAUDE.md §2).
-  const env = { OMP_WAIT_POLICY: 'PASSIVE', ...process.env };
-  const child = spawn(cmd[0], cmd.slice(1), { stdio: ['pipe', 'pipe', 'inherit'], env });
+  const child = spawn(cmd[0], cmd.slice(1), { stdio: ['pipe', 'pipe', 'inherit'], env: engineEnv() });
   let alive = true;
   child.stdout.setEncoding('utf8');
   child.stdout.on(

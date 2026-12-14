@@ -7,23 +7,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findBinary, notFoundMessage } from '../src/binaries.js';
+import { cacheDir, calibrate, findFits, fitsCacheFile } from '../src/fits.js';
 import { robotUrls } from '../src/net.js';
 import { startServer } from '../src/server.js';
 
+const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
 const usage = `Usage: quanta start [--engine <path>] [--fits <fits.json>] [--port 7878] [--no-open]
                     [--robot-port 7879] [--robot-token <t>] [--dev-origin <url>]
+       quanta calibrate [--engine <path>]
        quanta robot --sim [--server ws://127.0.0.1:7879/] [--sim-bin <path>] [--token <t>]
                     [--seconds S] [--onboard-ms 20] [--hide-ball A-B]
 
 start:
   --engine      quanta-engine binary (default: from the quanta-robotics-<platform> package,
                 else ./build/quanta-engine[.exe])
-  --fits        cost model fits (default: bench/results/fits.json)
+  --fits        cost model fits (default: ./bench/results/fits.json if present, else
+                measured on first start and cached in ${cacheDir()})
   --port        dashboard port on 127.0.0.1 (default 7878)
   --robot-port  port robots connect to, on all interfaces (default 7879, 0 = off)
   --robot-token only robots with this token may connect
   --no-open     do not open a browser
   --dev-origin  extra allowed WebSocket origin (Vite dev server)
+calibrate:      measure this machine again for the cost model (new GPU, new driver)
 robot:
   --sim         run the simulated robot (a virtual robot using the QUANTA robot library).
                 Real robots add the library to their own program: see robot/README.md.`;
@@ -72,7 +78,7 @@ async function main() {
     return 1;
   }
   if (o.cmd === 'robot') return runSim(o);
-  if (o.cmd !== 'start') {
+  if (o.cmd !== 'start' && o.cmd !== 'calibrate') {
     console.error(usage);
     return o.cmd ? 1 : 0;
   }
@@ -81,10 +87,25 @@ async function main() {
     console.error(notFoundMessage('quanta-engine', engine ? [engine] : tried, '--engine <path>'));
     return 1;
   }
-  const fits = path.resolve(o.fits ?? path.join('bench', 'results', 'fits.json'));
-  if (!fs.existsSync(fits)) {
-    console.error(`quanta: fits not found at ${fits}. Run quanta-engine bench + fit, or pass --fits <path>.`);
+  const cacheFile = fitsCacheFile(VERSION);
+  let fits = o.cmd === 'calibrate' ? null : findFits({ flag: o.fits, cacheFile });
+  if (fits && !fs.existsSync(fits)) {
+    console.error(`quanta: fits not found at ${fits}. Pass another --fits <path>, or leave it out to measure this machine.`);
     return 1;
+  }
+  if (!fits) {
+    console.log(o.cmd === 'calibrate'
+      ? 'quanta: measuring CPU/GPU speed for the cost model (about 15 s)...'
+      : 'quanta: first start on this machine: measuring CPU/GPU speed for the cost model (about 15 s)...');
+    try {
+      await calibrate(engine, cacheFile);
+    } catch (e) {
+      console.error(`quanta: calibration failed: ${e.message}`);
+      return 1;
+    }
+    console.log(`quanta: cost model saved to ${cacheFile}`);
+    if (o.cmd === 'calibrate') return 0;
+    fits = cacheFile;
   }
   const staticDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dashboard-dist');
   let srv;
