@@ -46,7 +46,7 @@ installs the normal Arduino way. The source lives on GitHub, and CI builds and t
 ## Non-goals
 
 - macOS (no CUDA; OpenMP needs libomp), linux-arm64, code signing.
-- Claude publishing to npm, pushing to GitHub, or submitting to the Arduino Library Manager: those
+- Automated publishing to npm, pushing to GitHub, or submitting to the Arduino Library Manager: those
   use the user's accounts.
 - Python robot library, ROS 2 bridge.
 - Changing the engine's behaviour, protocol, cost model or tunables.
@@ -85,7 +85,7 @@ step (one more thing to know).
 
 - Licence: MIT for the repo, all npm packages and the Arduino library (user, 2026-12-14).
   Copyright line "QUANTA contributors" (builder's call: no author name given).
-- GitHub repo: private, created by the user, who gives the URL; Claude adds the remote and asks
+- GitHub repo: private, created by the user, who gives the URL; the remote is added and the user is asked
   before the first push. Arduino Library Manager submission waits until the repo is public; until
   then `library.properties` `url` points at the private repo and the release zip is the install path.
 - npm publish: by hand. `release.yml` attaches the three `.tgz` files to the GitHub release; the
