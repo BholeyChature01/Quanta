@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="120" viewBox="0 0 440 120">
+<g fill="none" stroke-width="7" stroke-linecap="round">
+<path d="M34 60 C 58 60, 62 24, 92 24" stroke="#a78bfa"/>
+<path d="M34 60 L 92 60" stroke="#5b8cff"/>
+<path d="M34 60 C 58 60, 62 96, 92 96" stroke="#f5a524"/>
+</g>
+<circle cx="30" cy="60" r="12" fill="#3dd9eb"/>
+<circle cx="98" cy="24" r="9" fill="#a78bfa"/><circle cx="98" cy="60" r="9" fill="#5b8cff"/><circle cx="98" cy="96" r="9" fill="#f5a524"/>
+<text x="132" y="72" font-family="'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="3" fill="#0a1020">QUANTA</text>
+<text x="134" y="98" font-family="'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" letter-spacing="0.5" fill="#56647d">robot · laptop CPU · laptop GPU</text>
+</svg>

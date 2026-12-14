@@ -57,6 +57,7 @@ Update this line whenever a phase is completed.
 - GPU workloads reuse per-thread buffers, streams, events (and Thrust scratch for voxel); GPU `total_ms` is the synchronised wall time of the whole call. Blur 1M px on GPU: 3.1 → 0.52 ms.
 - Voxel CPU is now a parallel radix sort on packed 8-byte (cell, index) keys + segmented reduce (was a single-threaded `std::sort`, against §6.2; 16-byte keys kept as fallback for very wide sparse clouds): 2M points 259 → 15.5 ms, 1M 5.05 ms (GPU 4.2 ms, so voxel CPU and GPU now nearly tie at 0.5–1M points).
 - GPU contention demo (30 s, 30 fps, hog 10–20 s; `bench/results/demo_*.csv`): QUANTA 0/2700 deadline misses in 3 of 3 runs, latency p50/p95/p99 6.8–6.9 / 16.9–17.8 / 20.2–21.3 ms; always-GPU 1176/2700 (43.6%) and its backlog keeps missing after the hog ends. Blur and voxel leave the GPU 1 frame after hog-on (overrun rule, §5); blur returns 15–20 frames after hog-off, voxel 50–83 (near-tie, so the 15% hysteresis gain rarely holds); matmul mostly stays on the CPU.
+- Re-run 2026-12-14 (current build, 30 s, hog 10–20 s): QUANTA 4, 5, 4 misses of 2700 (`OMP_WAIT_POLICY=PASSIVE`) and 0, 4 (ACTIVE); always-GPU 1368/2700 (50.7%). Every QUANTA miss is in the 3 frames after hog-on: work already queued on the GPU cannot move (no migration, §1 non-goals). So the Phase 2 "0 in 3 of 3 runs" is the good end of a 0–5 range, not a regression.
 - Run-time median prediction error 10.4–11.1% (≤ 15% met); decision time p50 3.1–3.3 µs, p99 45–48 µs (< 0.1 ms met). Hog kernels measured ≤ 9.8 ms (≤ `max_kernel_ms`). Our own GPU load at idle 11–15%; `gpu_load_cap` enforced via NVML (hog: 98%).
 - Dev laptop timings swing up to 1.6× between runs (Balanced power plan); compare A/B builds with interleaved runs, not one run each. CPU and GPU executors running together slow each other (shared memory bandwidth: blur GPU 0.5 → 1.6 ms, matmul CPU 3 → 5.6 ms in the demo); the online scale absorbs it.
 - `clang-format` is not installed on the dev machine.
@@ -179,6 +180,8 @@ quanta-robotics/
 │   ├── plot_demo.py             # demo summary + timeline SVG (temporary)
 │   ├── robot_scenario.py        # end-to-end engine + sim robot scenario (Phase 3 checks)
 │   └── eval.py                  # Phase 4: QUANTA vs always-local vs always-offload, 4 link conditions
+│   └── readme_figures.py        # README figures (assets/*.svg) from bench/results, no hand-entered numbers
+├── assets/                      # README images: logo, figures (bench/readme_figures.py), dashboard screenshot
 ├── packages/                    # per-platform binary packages (filled by CI)
 └── .github/workflows/           # CI: build, test, release binaries
 ```
@@ -411,6 +414,7 @@ python bench/robot_scenario.py                 # engine + sim robot end to end; 
 python bench/eval.py                           # [--runs 3] [--policies quanta,local,offload] [--conditions good,wifi,steps,cut]
                                                #   writes bench/results/eval_summary.{csv,md}, eval_timeline.svg, eval_frames/
 .\build\robot\quanta-sim-robot.exe --csv frames.csv   # sim robot alone, one row per camera frame (what eval.py scores)
+python bench/readme_figures.py                 # redraw assets/{hero,steps,contention}.svg from bench/results after eval/demo/scenario
 cmake -S robot -B build-robot && cmake --build build-robot   # robot library alone (on a Pi / Jetson)
 
 # ESP32 library: compile the example (Arduino IDE's bundled CLI; ESP32 core installed)
