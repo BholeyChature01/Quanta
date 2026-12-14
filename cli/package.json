@@ -1,0 +1,24 @@
+{
+  "name": "quanta-robotics",
+  "version": "0.1.0",
+  "description": "Runs each robot task on the robot, the laptop CPU or the laptop GPU, whichever meets its deadline now. Live dashboard included.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "quanta-robotics": "bin/quanta.js", "quanta": "bin/quanta.js" },
+  "files": ["bin/", "src/", "dashboard-dist/", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "keywords": ["robotics", "robot", "offloading", "scheduler", "cuda", "gpu", "esp32", "raspberry-pi", "latency", "edge-computing"],
+  "homepage": "https://github.com/BholeyChature01/Quanta#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/BholeyChature01/Quanta.git", "directory": "cli" },
+  "bugs": { "url": "https://github.com/BholeyChature01/Quanta/issues" },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "quanta-robotics-win32-x64": "0.1.0",
+    "quanta-robotics-linux-x64": "0.1.0"
+  }
+}

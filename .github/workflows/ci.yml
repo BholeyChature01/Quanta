@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Ninja
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      # Hosted runners have no GPU: test the CPU-only engine.
+      - name: Build engine (CPU only)
+        run: |
+          cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQUANTA_CUDA=OFF
+          cmake --build build
+      - name: Engine and robot library tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Cost model fits for the CLI tests (same steps as first-start calibration)
+        shell: bash
+        run: |
+          mkdir -p bench/results
+          for w in blur voxel matmul follow; do
+            build/quanta-engine bench --workload $w --out bench/results/$w.csv --target both
+          done
+          build/quanta-engine fit --in bench/results --out bench/results/fits.json
+        env:
+          OMP_WAIT_POLICY: PASSIVE
+      - run: npm run build
+      - run: npm test
+
+  cuda:
+    name: cuda build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Jimver/cuda-toolkit@v0.2.36
+        with:
+          cuda: '13.3.1'
+          method: local
+          log-file-suffix: ci-${{ matrix.os }}.txt
+      - name: MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Ninja
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Build engine (CUDA, build only: no GPU here)
+        run: |
+          cmake -S engine -B build-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release -DQUANTA_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120
+          cmake --build build-cuda
+
+  esp32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: ESP32 core
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compile FollowColor (ESP32-CAM)
+        run: >
+          arduino-cli compile --fqbn esp32:esp32:esp32cam
+          --library firmware/arduino/QuantaClient
+          firmware/arduino/QuantaClient/examples/FollowColor

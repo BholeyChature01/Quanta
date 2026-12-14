@@ -1,0 +1,35 @@
+{
+  "offload_at_s": 0.825,
+  "delay_to_robot_placement_s": 0.495,
+  "delay_off_to_laptop_placement_s": 3.224,
+  "cut_to_local_s": 0.173,
+  "hide_to_safestop_s": 0.191,
+  "show_to_local_s": 0.157,
+  "restore_to_offload_s": 0.992,
+  "rtt_p95_ms_normal": 0.393,
+  "engine_proc_ms_p50_normal": 0.085,
+  "transitions": [
+    "0.156 SafeStop->Local (fallback producing commands)",
+    "0.825 Local->Offload (laptop path healthy)",
+    "12.173 Offload->Local (link lost)",
+    "14.191 Local->SafeStop (fallback produced no command within watchdog)",
+    "16.157 SafeStop->Local (fallback producing commands)",
+    "17.992 Local->Offload (laptop path healthy)"
+  ],
+  "placements": [
+    "0.190 cpu",
+    "4.495 robot",
+    "11.224 cpu"
+  ],
+  "direct_offload_safestop": false,
+  "checks": {
+    "reaches Offload within 3 s": true,
+    "placement -> robot within 1 s of +150 ms delay": true,
+    "cut -> Local within 0.4 s (watchdog 200 ms)": true,
+    "ball hidden -> SafeStop within 0.5 s": true,
+    "ball back -> Local within 0.5 s": true,
+    "link back -> Offload within 3 s": true,
+    "no direct Offload <-> SafeStop (rule 5)": true,
+    "RTT p95 <= 20 ms on a good link": true
+  }
+}

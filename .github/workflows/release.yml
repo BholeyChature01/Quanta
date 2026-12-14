@@ -1,0 +1,93 @@
+name: release
+
+# On a v* tag: build the engine with CUDA per platform, pack the three npm packages and the
+# ESP32 library zip, and attach them to a GitHub release. Publishing to npm stays a manual step.
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  binaries:
+    name: binaries (${{ matrix.plat }})
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: windows-latest
+            plat: win32-x64
+          - os: ubuntu-22.04 # older glibc than ubuntu-latest, so the binary runs on more distros
+            plat: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: Jimver/cuda-toolkit@v0.2.36
+        with:
+          cuda: '13.3.1'
+          method: local
+          log-file-suffix: release-${{ matrix.plat }}.txt
+      - name: MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Ninja
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Build engine (CUDA, release architectures, portable CPU baseline)
+        run: |
+          cmake -S engine -B build-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release -DQUANTA_CUDA=ON "-DCMAKE_CUDA_ARCHITECTURES=75-real;80-real;86-real;89-real;90-real;120" -DQUANTA_MARCH=x86-64-v2
+          cmake --build build-cuda
+      - run: node scripts/stage-binaries.js build-cuda ${{ matrix.plat }}
+      - name: Pack
+        working-directory: packages/${{ matrix.plat }}
+        run: npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.plat }}
+          path: packages/${{ matrix.plat }}/*.tgz
+
+  main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Tag matches cli/package.json version
+        run: |
+          v=$(node -p "require('./cli/package.json').version")
+          if [ "v$v" != "${GITHUB_REF_NAME}" ]; then echo "tag ${GITHUB_REF_NAME} != package version v$v"; exit 1; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Pack quanta-robotics
+        run: |
+          cp README.md LICENSE cli/
+          npm pack -w cli
+      - name: Zip the ESP32 library
+        run: |
+          cd firmware/arduino
+          zip -r "$GITHUB_WORKSPACE/QuantaClient-${VERSION}.zip" QuantaClient
+      - uses: actions/upload-artifact@v4
+        with:
+          name: main
+          path: |
+            quanta-robotics-*.tgz
+            QuantaClient-*.zip
+
+  release:
+    needs: [binaries, main]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.tgz
+            dist/*.zip

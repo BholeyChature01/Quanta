@@ -1,0 +1,11 @@
+{
+  "name": "quanta-robotics-win32-x64",
+  "version": "0.1.0",
+  "description": "The Windows x64 binaries (quanta-engine, quanta-sim-robot) for quanta-robotics",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/BholeyChature01/Quanta.git" },
+  "os": ["win32"],
+  "cpu": ["x64"],
+  "files": ["bin/"],
+  "preferUnplugged": true
+}
