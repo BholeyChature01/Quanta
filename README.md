@@ -6,19 +6,19 @@
 </p>
 
 <p align="center">
-  <em>Your robot thinks on the laptop when that is faster, and on its own when the Wi-Fi is not.</em>
+  Your robot thinks on the laptop when that is faster, and on its own when the Wi-Fi is not
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/license-MIT-0f1729?style=flat-square" alt="MIT license">
-  <img src="https://img.shields.io/badge/laptop-Windows%20%7C%20Linux%20x64-0f1729?style=flat-square" alt="Windows and Linux x64">
-  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-0f1729?style=flat-square" alt="Node 20 or newer">
-  <img src="https://img.shields.io/badge/GPU-CUDA%2C%20optional-0f1729?style=flat-square" alt="CUDA GPU optional">
-  <img src="https://img.shields.io/badge/robots-ESP32%20%7C%20Pi%20%7C%20Jetson-0f1729?style=flat-square" alt="ESP32, Raspberry Pi, Jetson">
+  <img src="https://img.shields.io/badge/license-MIT-4b5694?style=flat-square&labelColor=111844" alt="MIT license">
+  <img src="https://img.shields.io/badge/laptop-Windows%20%7C%20Linux%20x64-4b5694?style=flat-square&labelColor=111844" alt="Windows and Linux x64">
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-4b5694?style=flat-square&labelColor=111844" alt="Node 20 or newer">
+  <img src="https://img.shields.io/badge/GPU-CUDA%2C%20optional-4b5694?style=flat-square&labelColor=111844" alt="CUDA GPU optional">
+  <img src="https://img.shields.io/badge/robots-ESP32%20%7C%20Pi%20%7C%20Jetson-4b5694?style=flat-square&labelColor=111844" alt="ESP32, Raspberry Pi, Jetson">
 </p>
 
 <p align="center">
-  <img src="assets/hero.svg" width="880" alt="QUANTA, measured: 6.7 times faster robot commands on a good link (3.0 ms via the laptop vs 20.0 ms onboard); 1.1% missed deadlines as the Wi-Fi degrades, against 31.0% for always-offload; 0.1% missed under GPU contention, against 50.7% for always-GPU; drives on its own 173 ms after the link is cut.">
+  <img src="assets/hero.svg" width="880" alt="QUANTA, measured: 6.7 times faster robot commands on a good link (3.0 ms via the laptop vs 20.0 ms onboard); 1.1% missed deadlines as the Wi-Fi degrades, against 31.0% for always-offload; 0.1% missed under GPU contention, against 50.7% for always-GPU; drives on its own 192 ms after the link is cut.">
 </p>
 
 <p align="center">
@@ -63,7 +63,7 @@ Another program grabs the GPU for 10 seconds. Always-GPU queues behind it and is
 ## The dashboard
 
 <p align="center">
-  <img src="assets/dashboard.png" width="880" alt="The QUANTA dashboard: deadline misses 0.00%, task latency p95 13.9 ms, robot on CPU in Offload mode, link RTT p95 1.35 ms; the placement board with predicted latency per target for each task; the robot's mode, onboard and offload times; a 60-second demo script.">
+  <img src="assets/dashboard.png" width="880" alt="The QUANTA dashboard: deadline misses 0.00%, task latency p95 8.0 ms, robot on CPU in Offload mode, link RTT p95 0.60 ms; the placement board with predicted latency per target for each task; the robot's mode, onboard and offload times; a 60-second demo script.">
 </p>
 
 Every decision is on screen: what each target would cost for each task, which one won and why, the robot's mode, the link's round-trip time, the GPU's clock and temperature. Nothing is typed in by hand: every number is a live measurement from the engine. Panels can be dragged, resized, hidden and exported as a layout.

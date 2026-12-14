@@ -1,7 +1,7 @@
 import { Spark } from '../../charts/Spark';
 import { selectOverview } from '../../data/selectors';
 import { useDash } from '../../data/store';
-import { targetColor, tokens } from '../../theme/tokens';
+import { tokens } from '../../theme/tokens';
 
 const num = (v: number | null, d: number, unit = '') => (v == null ? '–' : `${v.toFixed(d)}${unit}`);
 
@@ -28,22 +28,22 @@ export function OverviewPanel() {
     <div className="q-stats">
       <Stat label="Deadline misses" value={num(o.missPct, 2, '%')} tone={missTone}
         sub={o.tasks ? `${o.tasks.toLocaleString()} demo tasks, last 10 s` : 'Start a demo to measure'}>
-        <Spark values={o.missSpark} color={tokens.bad} max={5} />
+        <Spark values={o.missSpark} color={tokens.textFaint} max={5} />
       </Stat>
       <Stat label="Task latency p95" value={num(o.p95, 1, ' ms')} tone={p95Tone}
         sub={o.deadline_ms != null ? `deadline ${o.deadline_ms} ms` : undefined}>
-        <Spark values={o.p95Spark} color={tokens.accent} />
+        <Spark values={o.p95Spark} color={tokens.textFaint} />
       </Stat>
       <Stat label="Robot" value={r ? (r.placement ?? '–') : 'Offline'} sub={r ? `${r.mode ?? '–'}, offload ${num(r.last_offload_ms, 1, ' ms')}` : 'npx quanta-robotics robot --sim'}>
-        <Spark values={o.offloadSpark} color={r?.placement ? targetColor(r.placement) : tokens.targetRobot} />
+        <Spark values={o.offloadSpark} color={tokens.textFaint} />
       </Stat>
       <Stat label="Link RTT p95" value={num(o.rttP95, 2, ' ms')} sub="robot ↔ laptop">
-        <Spark values={o.rttSpark} color={tokens.accent} />
+        <Spark values={o.rttSpark} color={tokens.textFaint} />
       </Stat>
       <Stat label="GPU kernel busy" value={num(o.gpuBusy, 0, '%')}
         tone={o.gpuBusy != null && o.gpu_load_cap != null && o.gpuBusy > o.gpu_load_cap * 100 ? 'warn' : undefined}
         sub={o.cpuBusy != null ? `CPU ${o.cpuBusy.toFixed(0)}%` : undefined}>
-        <Spark values={o.gpuSpark} color={tokens.targetGpu} max={100} />
+        <Spark values={o.gpuSpark} color={tokens.textFaint} max={100} />
       </Stat>
     </div>
   );

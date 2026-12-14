@@ -1,81 +1,81 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill="#8494ad"/>
+      <path d="M0 0 L10 5 L0 10 z" fill="#aeb4c4"/>
     </marker>
   </defs>
   <style>
-    text { font-family: 'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif; fill: #e6ecf5; }
-    .h { font-size: 16px; font-weight: 600; }
-    .s { font-size: 13px; fill: #8494ad; }
+    text { font-family: 'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif; fill: #eae0cf; }
+    .h { font-size: 16px; font-weight: 500; }
+    .s { font-size: 13px; fill: #aeb4c4; }
     .b { font-size: 13.5px; }
-    .m { font-family: 'Cascadia Code', 'SF Mono', Consolas, monospace; font-size: 12px; fill: #3dd9eb; }
-    .t { font-size: 12px; fill: #56647d; }
+    .m { font-family: 'Cascadia Code', 'SF Mono', Consolas, monospace; font-size: 12px; fill: #eae0cf; }
+    .t { font-size: 12px; fill: #7b8fb4; }
   </style>
-  <rect width="960" height="440" rx="14" fill="#0a1020"/>
+  <rect width="960" height="440" rx="14" fill="#111844"/>
 
   <!-- robot -->
-  <rect x="24" y="24" width="300" height="392" rx="10" fill="#0f1729" stroke="#22304a"/>
+  <rect x="24" y="24" width="300" height="392" rx="10" fill="#171e4c" stroke="#292e53"/>
   <text x="44" y="56" class="h">On the robot</text>
-  <text x="44" y="76" class="s">ESP32 · Raspberry Pi · Jetson</text>
+  <text x="44" y="76" class="s">ESP32, Raspberry Pi, Jetson</text>
 
-  <rect x="44" y="96" width="260" height="40" rx="6" fill="#141e33"/>
+  <rect x="44" y="96" width="260" height="40" rx="6" fill="#1e2656"/>
   <text x="60" y="121" class="b">Camera frame, 30 fps</text>
 
-  <rect x="44" y="148" width="260" height="108" rx="6" fill="#141e33" stroke="#34d399" stroke-opacity="0.55"/>
-  <text x="60" y="172" class="b" font-weight="600">Safety layer (never leaves the robot)</text>
+  <rect x="44" y="148" width="260" height="108" rx="6" fill="#1e2656" stroke="#86c29b" stroke-opacity="0.55"/>
+  <text x="60" y="172" class="b" font-weight="500">Safety layer (never leaves the robot)</text>
   <text x="60" y="194" class="s">Obstacle → motors off, in any mode</text>
   <text x="60" y="214" class="s">No valid command for 200 ms → fallback</text>
   <text x="60" y="234" class="s">Old or expired commands are dropped</text>
 
-  <rect x="44" y="268" width="260" height="40" rx="6" fill="#141e33"/>
-  <circle cx="62" cy="288" r="5" fill="#a78bfa"/>
+  <rect x="44" y="268" width="260" height="40" rx="6" fill="#1e2656"/>
+  <circle cx="62" cy="288" r="5" fill="#eae0cf"/>
   <text x="76" y="293" class="b">Onboard model (fallback)</text>
 
   <text x="44" y="340" class="s">Modes, one step at a time:</text>
-  <rect x="44" y="352" width="78" height="30" rx="5" fill="rgba(52,211,153,0.14)" stroke="#34d399"/>
+  <rect x="44" y="352" width="78" height="30" rx="5" fill="rgba(134,194,155,0.13)" stroke="#86c29b"/>
   <text x="83" y="372" class="b" text-anchor="middle">Offload</text>
   <text x="134" y="372" class="s" text-anchor="middle">⇄</text>
-  <rect x="146" y="352" width="66" height="30" rx="5" fill="#141e33" stroke="#22304a"/>
+  <rect x="146" y="352" width="66" height="30" rx="5" fill="#1e2656" stroke="#292e53"/>
   <text x="179" y="372" class="b" text-anchor="middle">Local</text>
   <text x="224" y="372" class="s" text-anchor="middle">⇄</text>
-  <rect x="236" y="352" width="68" height="30" rx="5" fill="#141e33" stroke="#22304a"/>
+  <rect x="236" y="352" width="68" height="30" rx="5" fill="#1e2656" stroke="#292e53"/>
   <text x="270" y="372" class="b" text-anchor="middle">Stop</text>
   <text x="44" y="402" class="t">The laptop advises. The robot decides.</text>
 
   <!-- link -->
-  <line x1="332" y1="150" x2="612" y2="150" stroke="#8494ad" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="332" y1="150" x2="612" y2="150" stroke="#aeb4c4" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="472" y="138" class="b" text-anchor="middle">frame + robot status</text>
-  <text x="472" y="172" class="t" text-anchor="middle">≤ 50 KB · newest frame wins</text>
-  <line x1="612" y1="250" x2="332" y2="250" stroke="#8494ad" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="472" y="172" class="t" text-anchor="middle">≤ 50 KB, newest frame wins</text>
+  <line x1="612" y1="250" x2="332" y2="250" stroke="#aeb4c4" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="472" y="238" class="b" text-anchor="middle">drive command</text>
   <text x="472" y="272" class="t" text-anchor="middle">valid for N ms of the robot's own clock</text>
   <text x="472" y="330" class="s" text-anchor="middle">WebSocket over Wi-Fi</text>
   <text x="472" y="350" class="t" text-anchor="middle">pinged every 25 ms: RTT p95, bandwidth</text>
 
   <!-- laptop -->
-  <rect x="620" y="24" width="316" height="392" rx="10" fill="#0f1729" stroke="#22304a"/>
+  <rect x="620" y="24" width="316" height="392" rx="10" fill="#171e4c" stroke="#292e53"/>
   <text x="640" y="56" class="h">On the laptop: quanta-engine</text>
   <text x="640" y="76" class="s">Every frame, for every task:</text>
   <text x="640" y="104" class="m">T = send + queue + (α + β·n) + return</text>
 
   <text x="640" y="138" class="s">predicted latency per target</text>
-  <circle cx="648" cy="160" r="5" fill="#a78bfa"/><text x="660" y="165" class="b">robot</text>
-  <rect x="726" y="153" width="120" height="14" rx="3" fill="#a78bfa" fill-opacity="0.75"/>
+  <circle cx="648" cy="160" r="5" fill="#eae0cf"/><text x="660" y="165" class="b">robot</text>
+  <rect x="726" y="153" width="120" height="14" rx="3" fill="#eae0cf" fill-opacity="0.75"/>
   <text x="916" y="165" class="b" text-anchor="end">20.1 ms</text>
-  <circle cx="648" cy="188" r="5" fill="#5b8cff"/><text x="660" y="193" class="b">CPU</text>
-  <rect x="726" y="181" width="10" height="14" rx="3" fill="#5b8cff"/>
+  <circle cx="648" cy="188" r="5" fill="#8da2c8"/><text x="660" y="193" class="b">CPU</text>
+  <rect x="726" y="181" width="10" height="14" rx="3" fill="#8da2c8"/>
   <text x="916" y="193" class="b" text-anchor="end">1.7 ms</text>
-  <circle cx="648" cy="216" r="5" fill="#f5a524"/><text x="660" y="221" class="b">GPU</text>
-  <rect x="726" y="209" width="10" height="14" rx="3" fill="#f5a524"/>
+  <circle cx="648" cy="216" r="5" fill="#e2c27a"/><text x="660" y="221" class="b">GPU</text>
+  <rect x="726" y="209" width="10" height="14" rx="3" fill="#e2c27a"/>
   <text x="916" y="221" class="b" text-anchor="end">1.7 ms</text>
 
   <text x="640" y="256" class="b">Fastest target under the deadline wins.</text>
   <text x="640" y="276" class="s">A new target must be 15% faster for 5 frames.</text>
   <text x="640" y="296" class="s">α, β fitted on your machine; learned online.</text>
 
-  <rect x="640" y="316" width="276" height="40" rx="6" fill="#141e33"/>
-  <text x="656" y="341" class="b">CPU (OpenMP) · GPU (CUDA streams)</text>
+  <rect x="640" y="316" width="276" height="40" rx="6" fill="#1e2656"/>
+  <text x="656" y="341" class="b">CPU (OpenMP), GPU (CUDA streams)</text>
   <text x="640" y="384" class="s">→ live dashboard in your browser</text>
   <text x="640" y="402" class="t">every number on it is measured, 15 updates/s</text>
 </svg>

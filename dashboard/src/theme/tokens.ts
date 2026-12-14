@@ -1,32 +1,34 @@
-// All colours, fonts, spacing and radii (CLAUDE.md §10). Dark "routing desk" theme (design pass
-// 2026-12-13): change values here, never inside panels. Exposed as CSS variables --q-<name>.
+// All colours, fonts, spacing and radii (CLAUDE.md §10). "Chart table at night" (2026-12-14): the
+// user's palette #111844 navy, #4B5694 indigo slate, #7288AE steel, #EAE0CF cream. Change values
+// here, never inside panels. Exposed as CSS variables --q-<name>.
 export const tokens = {
-  // surfaces: ink-navy, not neutral black
-  bg: '#0a1020',
-  panelBg: '#0f1729',
-  raised: '#141e33',
-  panelBorder: '#22304a',
-  grid: '#1a2540',
-  // text
-  text: '#e6ecf5',
-  textMuted: '#8494ad',
-  textFaint: '#56647d',
-  // the one accent: "signal" cyan
-  accent: '#3dd9eb',
-  accentSoft: 'rgba(61, 217, 235, 0.14)',
-  // status: only where it means something
-  ok: '#34d399',
-  warn: '#fbbf24',
-  bad: '#f8717a',
-  okSoft: 'rgba(52, 211, 153, 0.14)',
-  warnSoft: 'rgba(251, 191, 36, 0.14)',
-  badSoft: 'rgba(248, 113, 122, 0.14)',
-  hogBand: 'rgba(248, 113, 122, 0.10)',
-  // compute targets: fixed everywhere
-  targetCpu: '#5b8cff',
-  targetGpu: '#f5a524',
-  targetRobot: '#a78bfa',
-  targetFallback: '#6b7a90',
+  // surfaces: the navy, stepped toward the indigo slate; hairlines are cream at low opacity
+  bg: '#111844',
+  panelBg: '#171e4c',
+  raised: '#1e2656',
+  slate: '#4b5694',
+  panelBorder: 'rgba(234, 224, 207, 0.11)',
+  grid: 'rgba(234, 224, 207, 0.06)',
+  // text: three roles
+  text: '#eae0cf',
+  textMuted: '#aeb4c4',
+  textFaint: '#7b8fb4',
+  // the one chrome accent: cream (primary action, selection, focus)
+  accent: '#eae0cf',
+  accentSoft: 'rgba(234, 224, 207, 0.10)',
+  // status: only where it means something, toned to sit in the palette
+  ok: '#86c29b',
+  warn: '#ee9f6e',
+  bad: '#e8867f',
+  okSoft: 'rgba(134, 194, 155, 0.13)',
+  warnSoft: 'rgba(238, 159, 110, 0.13)',
+  badSoft: 'rgba(232, 134, 127, 0.13)',
+  hogBand: 'rgba(75, 86, 148, 0.30)',
+  // compute targets: fixed everywhere (robot = cream ink, CPU = steel, GPU = brass)
+  targetCpu: '#8da2c8',
+  targetGpu: '#e2c27a',
+  targetRobot: '#eae0cf',
+  targetFallback: '#6e7799',
   // type
   fontBody: '"Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", Roboto, sans-serif',
   fontMono: '"Cascadia Code", "SF Mono", ui-monospace, Consolas, monospace',
@@ -39,8 +41,8 @@ export const tokens = {
   space2: '8px',
   space3: '12px',
   space4: '16px',
-  radius: '8px',
-  radiusSmall: '4px',
+  radius: '12px',
+  radiusSmall: '8px',
   gridRowHeight: 30, // px per layout row
 } as const;
 

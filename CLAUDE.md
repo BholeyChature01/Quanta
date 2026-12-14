@@ -479,7 +479,7 @@ npm pack --dry-run -w cli                     # what the main package ships
 - Every displayed number comes from an engine event. **No hard-coded or hand-entered values.**
 - Panels: Overview (stat strip), Events, Controls, Placement (route board), Pipeline, Hardware, Latency timeline, Crossover curves, Robot, Network, Robot demo.
 
-**The dashboard must stay editable.** First design pass done 2026-12-13 (dark "routing desk": ink-navy surfaces, cyan accent, one colour per target, tabular numbers; the user will refine it). Keep it structured so it can be redesigned without touching the engine or the data code:
+**The dashboard must stay editable.** Second design pass 2026-12-14, the user's palette ("chart table at night": navy #111844 ground, indigo slate #4B5694 surfaces, steel #7288AE, cream #EAE0CF ink and the one chrome accent; targets robot = cream, CPU = steel, GPU = brass; weights 400/500, no glows or shadows, 4 px spacing grid). README figures (`bench/readme_figures.py`, `assets/`) use the same tokens. Keep it structured so it can be redesigned without touching the engine or the data code:
 
 - **Data layer separate from UI.** One store (`dashboard/src/data/`) receives engine events over the WebSocket and holds current state and short history. Panels only read from the store via typed selectors; they never open sockets or parse messages.
 - **Panel registry.** Each panel is a self-contained component in `dashboard/src/panels/<name>/`, registered by id in `dashboard/src/panels/registry.ts` with its title, default size and the store data it needs. Adding/removing/swapping a panel = one registry entry.

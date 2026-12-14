@@ -22,7 +22,7 @@ export function NetworkPanel() {
       width, height, legend: { show: true },
       scales: { x: { time: false } },
       axes: [axis(), axis('ms', 44)],
-      series: [{ label: 't (s)' }, line('RTT p50', tokens.accent), filled('RTT p95', tokens.accent),
+      series: [{ label: 't (s)' }, line('RTT p50', tokens.textMuted), filled('RTT p95', tokens.textMuted),
         line('Offload latency', tokens.targetRobot, { width: 1.6 })],
     }),
     [],
