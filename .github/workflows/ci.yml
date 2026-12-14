@@ -51,11 +51,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: Jimver/cuda-toolkit@v0.2.36
+        if: runner.os == 'Windows'
         with:
           cuda: '13.3.1'
           method: local
@@ -63,9 +64,15 @@ jobs:
       - name: MSVC environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
-      - name: Ninja
+      - name: CUDA toolkit and Ninja (Linux, NVIDIA apt repo)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build
+        run: |
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cuda-minimal-build-13-3 cuda-nvml-dev-13-3 ninja-build
+          echo "/usr/local/cuda-13.3/bin" >> "$GITHUB_PATH"
+          echo "CUDA_PATH=/usr/local/cuda-13.3" >> "$GITHUB_ENV"
       - name: Build engine (CUDA, build only: no GPU here)
         run: |
           cmake -S engine -B build-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release -DQUANTA_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120
