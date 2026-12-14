@@ -1,0 +1,14 @@
+{
+  "name": "quanta-robotics",
+  "version": "0.0.0",
+  "description": "Latency-aware compute orchestrator for low-cost robots: engine launcher and live dashboard",
+  "type": "module",
+  "bin": { "quanta-robotics": "bin/quanta.js", "quanta": "bin/quanta.js" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

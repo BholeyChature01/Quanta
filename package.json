@@ -1,0 +1,14 @@
+{
+  "name": "quanta-robotics-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "cli",
+    "dashboard"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "npm run build -w dashboard",
+    "test": "npm test --workspaces --if-present"
+  }
+}
