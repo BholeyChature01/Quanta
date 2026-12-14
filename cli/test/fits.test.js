@@ -9,6 +9,13 @@ const repo = path.resolve(import.meta.dirname, '..', '..');
 const exe = process.platform === 'win32' ? '.exe' : '';
 const gpuEngine = path.join(repo, 'build', 'quanta-engine' + exe);
 const cpuEngine = path.join(repo, 'build-cpu', 'quanta-engine' + exe);
+// GPU fits are expected only from a CUDA build (CI's build/ is CPU-only: runners have no GPU).
+function builtWithCuda(engine) {
+  const cache = path.join(path.dirname(engine), 'CMakeCache.txt');
+  if (!fs.existsSync(cache)) return false;
+  const c = fs.readFileSync(cache, 'utf8');
+  return /^QUANTA_CUDA:BOOL=ON$/m.test(c) && /^CMAKE_CUDA_COMPILER:[A-Z]+=.*nvcc/m.test(c);
+}
 const tmp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const calibTmpDirs = () => fs.readdirSync(os.tmpdir()).filter((d) => d.startsWith('quanta-calibrate-'));
 
@@ -58,8 +65,8 @@ async function realCalibration(engine, targets) {
   }
 }
 
-test('calibrate with the CUDA engine writes cpu + gpu fits', { skip: !fs.existsSync(gpuEngine), timeout: 180000 }, () =>
-  realCalibration(gpuEngine, ['cpu', 'gpu']));
+test('calibrate with build/ writes cpu fits, and gpu fits if it is a CUDA build', { skip: !fs.existsSync(gpuEngine), timeout: 180000 }, () =>
+  realCalibration(gpuEngine, builtWithCuda(gpuEngine) ? ['cpu', 'gpu'] : ['cpu']));
 
 // The CPU-only build stands in for a laptop without an NVIDIA GPU (Review Focus 1).
 test('calibrate with the CPU-only engine writes cpu fits only', { skip: !fs.existsSync(cpuEngine), timeout: 180000 }, () =>
