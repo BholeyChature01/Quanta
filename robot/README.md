@@ -14,18 +14,18 @@ your robot program ──frames──▶ QUANTA library ──WebSocket──▶
 ## 1. On the laptop
 
 ```bash
-cd quanta                          # this repository (engine built, `npm install` done; CLAUDE.md §9)
-npx quanta-robotics start          # same as: node cli/bin/quanta.js start
+npx quanta-robotics start          # Windows or Linux x64, Node 20+; NVIDIA driver optional
 ```
 
-Until the package is published to npm (Phase 5), run it from inside this repository: elsewhere
-`npx` cannot find it.
+The first start measures the laptop's CPU and GPU for the cost model (about 15 s, cached; redo it
+with `npx quanta-robotics calibrate`). Until the package is on npm, build this repository
+(CLAUDE.md §9) and run `node cli/bin/quanta.js start` from its root instead.
 
 It opens the dashboard and prints the address robots use, e.g.
 `robots connect to ws://192.168.1.20:7879/`. Add `--robot-token <secret>` so only your robot can
 connect.
 
-No robot yet? `node cli/bin/quanta.js robot --sim` runs a simulated robot that uses this library.
+No robot yet? `npx quanta-robotics robot --sim` runs a simulated robot that uses this library.
 
 ## 2a. Linux robot (Raspberry Pi, Jetson, any Linux board) — C++17
 
@@ -62,8 +62,10 @@ thread inside `WsTransport`; everything else runs on your thread.
 
 ## 2b. ESP32 (Arduino IDE)
 
-Copy `firmware/arduino/QuantaClient` into your Arduino `libraries` folder (Sketch → Include
-Library → Add .ZIP Library also works on a zip of that folder). It needs no other library.
+Download `QuantaClient-<version>.zip` from the
+[GitHub releases](https://github.com/BholeyChature01/Quanta/releases) and add it with
+Sketch → Include Library → Add .ZIP Library (or copy `firmware/arduino/QuantaClient` into your
+Arduino `libraries` folder). It needs no other library.
 Open **File → Examples → QuantaClient → FollowColor** for a complete ESP32-CAM robot, or add it
 to your own sketch:
 

@@ -30,7 +30,7 @@ It ships as **one npm package** (`npx quanta-robotics start`) with a **live web 
 
 ## 2. Current status
 
-**Current phase: Phase 4 evaluated in simulation (2026-12-13); real-robot test pending. Next: Phase 5.**
+**Current phase: Phase 5 built (2026-12-14) on branch `phase5`: packaging, calibration, CI written; first CI run and npm publish pending. Real-robot test still pending.**
 Update this line whenever a phase is completed.
 
 | Phase | Goal | Status |
@@ -40,7 +40,7 @@ Update this line whenever a phase is completed.
 | Dashboard track | Node CLI + live dashboard, grows alongside Phases 2–4 | Dark design pass + Overview, Events, Robot demo panels done in Phase 4 |
 | 3 | Robot offload over WebSockets, robot as 3rd target, onboard fallback, safety layer + watchdog | Built, simulated (see below); real hardware pending |
 | 4 | Degradation demo and evaluation vs baselines | Done in simulation (see below); real hardware pending |
-| 5 | npm packaging: per-platform binaries via CI, ESP32 Arduino library, publish | Not started |
+| 5 | npm packaging: per-platform binaries via CI, ESP32 Arduino library, publish | Built (see below); CI not run yet, publish by hand |
 
 ### Phase 1 definition of done
 
@@ -106,6 +106,15 @@ Update this line whenever a phase is completed.
 - Fixed: under a 150 ms delay the robot flipped Offload → Local ("link lost") 4 times in 15 s. Cause: both robot transports answered PING on their network thread and never handed it to the library, so with the task on the robot the only engine messages it saw were probe replies (~every 165 ms; one slip = > 200 ms gap). Transports now also queue the PING (`Transport::answers_pings()` stops a second PONG): 0 flips in the same run.
 - §6.6: misses < 1% on a good link met (0%); frame latency p95 ≤ 100 ms met for QUANTA in every condition (≤ 24 ms; p99 ≤ 26 ms); RTT p95 only measured on localhost (0.30–0.39 ms), Wi-Fi not measured.
 - Dashboard: dark design pass (tokens + `app.css`), Overview stat strip, Events feed, placement route board (incl. the robot's task and the baseline in force), Robot demo panel (60 s scripted fault timeline + policy selector). Layout key bumped to `quanta.layout.v3` (old saved layouts dropped once; v3 = taller Controls panel).
+
+
+### Phase 5 results (2026-12-14; spec `docs/superpowers/specs/2026-12-14-phase5-design.md`, plan `docs/superpowers/plans/2026-12-14-phase5.md`)
+
+- Packages (esbuild pattern): `quanta-robotics` 0.1.0 (CLI + built dashboard, MIT) with optional dependencies `quanta-robotics-win32-x64` / `quanta-robotics-linux-x64` (`bin/quanta-engine`, `bin/quanta-sim-robot`). Binary lookup: `--engine`/`--sim-bin` → platform package → `./build/` (`cli/src/binaries.js`).
+- Fits lookup: `--fits` → `./bench/results/fits.json` → per-user cache `fits-<version>.json` (`%LOCALAPPDATA%\quanta-robotics`, `$XDG_CACHE_HOME/quanta-robotics` or `~/.cache/quanta-robotics`). Missing → first start runs `bench` (4 workloads, `--target both`) + `fit` into a temp dir and renames into place (`cli/src/fits.js`); `quanta calibrate` re-measures. Measured: 14.9 s (CUDA build), 7.9 s (CPU-only build).
+- Install proof outside the repo (path with spaces, throwaway `LOCALAPPDATA`): `npm install` of the two packed tgz → `npx quanta-robotics start` calibrates then serves the dashboard; second start uses the cache; `robot --sim` reaches Offload in 0.82 s; `calibrate` works.
+- CI (`.github/workflows/ci.yml`): CPU-only engine + ctest + npm test on Windows and Ubuntu, CUDA build-only, ESP32 compile. Release (`release.yml`, on `v*` tags): CUDA 13.3.1 engine for `75-real;80-real;86-real;89-real;90-real;120`, Linux built on ubuntu-22.04 with `-DQUANTA_MARCH=x86-64-v2` (portable; dev builds keep `native`), three tgz + `QuantaClient-<v>.zip` on a GitHub release. No npm publish in CI. **Neither workflow has run yet; the Linux build has never been compiled.**
+- README with measured figures (`bench/readme_figures.py` → `assets/`). Repo: https://github.com/BholeyChature01/Quanta (private).
 
 ---
 
@@ -182,8 +191,10 @@ quanta-robotics/
 │   └── eval.py                  # Phase 4: QUANTA vs always-local vs always-offload, 4 link conditions
 │   └── readme_figures.py        # README figures (assets/*.svg) from bench/results, no hand-entered numbers
 ├── assets/                      # README images: logo, figures (bench/readme_figures.py), dashboard screenshot
-├── packages/                    # per-platform binary packages (filled by CI)
-└── .github/workflows/           # CI: build, test, release binaries
+├── packages/                    # per-platform npm packages (package.json + README; bin/ staged by scripts/stage-binaries.js)
+├── scripts/stage-binaries.js    # copy a build's binaries into packages/<platform>/bin/
+├── LICENSE                      # MIT (copy in firmware/arduino/QuantaClient/)
+└── .github/workflows/           # ci.yml (build + test), release.yml (v* tag -> GitHub release assets)
 ```
 
 Create directories only when the current phase needs them.
@@ -395,8 +406,8 @@ python bench/plot_demo.py bench/results          # summary + bench/results/demo_
 # Crossover plots (temporary, until the dashboard has them)
 python bench/plot_crossover.py bench/results
 
-# CLI + dashboard (run from the repo root; engine must be built and fits.json present).
-# Until the npm package is published (Phase 5), `npx quanta-robotics start` works only inside this repo.
+# CLI + dashboard (run from the repo root; engine must be built). Fits: --fits, else
+# bench/results/fits.json, else measured on first start into the per-user cache (~15 s).
 npm install
 npm run build                                 # dashboard -> cli/dashboard-dist
 node cli/bin/quanta.js start                  # http://127.0.0.1:7878 [--engine P] [--fits P] [--port N] [--no-open]
@@ -416,6 +427,15 @@ python bench/eval.py                           # [--runs 3] [--policies quanta,l
 .\build\robot\quanta-sim-robot.exe --csv frames.csv   # sim robot alone, one row per camera frame (what eval.py scores)
 python bench/readme_figures.py                 # redraw assets/{hero,steps,contention}.svg from bench/results after eval/demo/scenario
 cmake -S robot -B build-robot && cmake --build build-robot   # robot library alone (on a Pi / Jetson)
+
+# Phase 5 packaging (npm publish is manual and needs the user's OK; CI never publishes)
+node cli/bin/quanta.js calibrate              # re-measure this machine into the per-user fits cache
+node scripts/stage-binaries.js build win32-x64   # copy build/ binaries into packages/win32-x64/bin/
+npm pack --dry-run -w cli                     # what the main package ships
+# Release: bump the version in cli/package.json, packages/*/package.json (and optionalDependencies),
+#   library.properties; tag vX.Y.Z and push the tag -> release.yml attaches 3 tgz + QuantaClient zip.
+#   Then, by hand: npm publish quanta-robotics-win32-x64-X.Y.Z.tgz; npm publish quanta-robotics-linux-x64-X.Y.Z.tgz;
+#   npm publish quanta-robotics-X.Y.Z.tgz (platform packages first).
 
 # ESP32 library: compile the example (Arduino IDE's bundled CLI; ESP32 core installed)
 "C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe" compile --fqbn esp32:esp32:esp32cam --library firmware/arduino/QuantaClient firmware/arduino/QuantaClient/examples/FollowColor
@@ -526,7 +546,7 @@ Demo (60 s): robot follows an object with detection on laptop GPU → delay adde
 
 ## 14. Open decisions
 
-- [ ] npm package name (`quanta` is taken; `quanta-robotics` is a placeholder — verify availability).
+- [x] npm package name: `quanta-robotics` (free on npm 2026-12-14), plus `quanta-robotics-win32-x64` / `-linux-x64`. Licence MIT. Repo private on GitHub; npm publish by hand (decided with the user 2026-12-14).
 - [x] C++ WebSocket library: IXWebSocket v13.0.0 (pinned commit) for engine + Linux robots; own small client in the ESP32 library.
 - [x] Dashboard chart library: uPlot; layout: react-grid-layout.
 - [x] Onboard fallback: built-in colour follower (same task as the laptop runs); users can pass their own via `fallback(...)`.
