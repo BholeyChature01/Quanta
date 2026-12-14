@@ -75,5 +75,5 @@ Selectors that take arguments must be wrapped in `useCallback` before they are p
    disagree.
 
 Users can drag, resize, hide and restore panels. The layout is saved in `localStorage` under
-`quanta.layout.v3` and can be exported and imported as JSON. A saved layout that predates a panel
+`quanta.layout.v4` and can be exported and imported as JSON. A saved layout that predates a panel
 gets that panel at its default size, below the rest; panels the user hid stay hidden.

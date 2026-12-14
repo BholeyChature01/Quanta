@@ -6,7 +6,9 @@ import { PANEL_IDS, type PanelId } from '../panels/ids';
 import { registry } from '../panels/registry';
 import { tokens } from '../theme/tokens';
 import { TopBar } from './TopBar';
-import { defaultLayout, loadLayout, parseLayoutJson, saveLayout, type SavedLayout } from './layoutStore';
+import { defaultLayout, loadLayout, parseLayoutJson, saveLayout, stackLayout, type SavedLayout } from './layoutStore';
+
+const NARROW_PX = 900; // below this the three columns stack into one
 
 /** Draggable/resizable panel grid. Layout persists in localStorage and can be exported/imported. */
 export function Grid() {
@@ -18,6 +20,7 @@ export function Grid() {
     saveLayout(localStorage, l);
   };
   const visible = layout.items.filter((c) => !layout.hidden.includes(c.i));
+  const narrow = width < NARROW_PX;
   const hidden = PANEL_IDS.filter((id) => layout.hidden.includes(id) || !layout.items.some((c) => c.i === id));
 
   const show = (id: PanelId) => {
@@ -55,12 +58,12 @@ export function Grid() {
         <div ref={containerRef}>
         {mounted && (
           <ReactGridLayout
-            layout={visible}
+            layout={narrow ? stackLayout(visible) : visible}
             width={width}
             gridConfig={{ cols: 12, rowHeight: tokens.gridRowHeight }}
-            dragConfig={{ enabled: true, handle: '.q-panel-head' }}
+            dragConfig={{ enabled: !narrow, handle: '.q-panel-head' }}
             onLayoutChange={(next) =>
-              setLayout({
+              !narrow && setLayout({
                 items: [
                   ...next.map(({ i, x, y, w, h }) => ({ i, x, y, w, h })),
                   ...layout.items.filter((c) => layout.hidden.includes(c.i)),

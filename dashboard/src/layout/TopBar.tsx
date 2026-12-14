@@ -62,38 +62,39 @@ export function TopBar({ hidden, onShow, onExport, onImport, onReset }: Props) {
     : { cls: 'q-pill-ok', text: 'Live' };
   return (
     <header className="q-topbar">
-      <div className="q-brand"><Mark /> QUANTA <span className="q-brand-sub">compute orchestrator</span></div>
       <div className="q-topbar-status">
         <span className={`q-pill ${link.cls}`}><span className={`q-dot ${live ? 'q-dot-ok' : 'q-dot-bad'}`} />{link.text}</span>
         {t.hasHello && <span className="q-pill">{t.gpuName ?? 'CPU only'}</span>}
         {t.robot?.mode ? (
-          <span className={`q-pill ${MODE_PILL[t.robot.mode]}`}>{t.robot.name} · {t.robot.mode}</span>
+          <span className={`q-pill ${MODE_PILL[t.robot.mode]}`}>{t.robot.name}, {t.robot.mode}</span>
         ) : (
-          t.robotPort > 0 && <span className="q-pill">No robot</span>
+          t.robotPort > 0 && <span className="q-pill">No robot connected</span>
         )}
-        {t.uptime_s !== null && <span className="q-muted q-mono">up {uptime(t.uptime_s)}</span>}
       </div>
-      <span className="q-spacer" />
-      <Menu label="Panels">
-        {(close) => (
-          <>
-            {hidden.length === 0 && <div className="q-menu-note">All panels are shown. Hide one with ×.</div>}
-            {hidden.map((id) => (
-              <button key={id} onClick={() => { onShow(id); close(); }}>Show {registry[id].title}</button>
-            ))}
-          </>
-        )}
-      </Menu>
-      <Menu label="Layout">
-        {(close) => (
-          <>
-            <button onClick={() => { onExport(); close(); }}>Export layout</button>
-            <button onClick={() => { onImport(); close(); }}>Import layout</button>
-            <div className="q-menu-sep" />
-            <button onClick={() => { onReset(); close(); }}>Reset to default</button>
-          </>
-        )}
-      </Menu>
+      <div className="q-brand"><Mark /><span className="q-brand-name">QUANTA</span></div>
+      <div className="q-topbar-end">
+        {t.uptime_s !== null && <span className="q-muted q-mono">up {uptime(t.uptime_s)}</span>}
+        <Menu label="Panels">
+          {(close) => (
+            <>
+              {hidden.length === 0 && <div className="q-menu-note">All panels are shown. Hide one with ×.</div>}
+              {hidden.map((id) => (
+                <button key={id} onClick={() => { onShow(id); close(); }}>Show {registry[id].title}</button>
+              ))}
+            </>
+          )}
+        </Menu>
+        <Menu label="Layout">
+          {(close) => (
+            <>
+              <button onClick={() => { onExport(); close(); }}>Export layout</button>
+              <button onClick={() => { onImport(); close(); }}>Import layout</button>
+              <div className="q-menu-sep" />
+              <button onClick={() => { onReset(); close(); }}>Reset to default</button>
+            </>
+          )}
+        </Menu>
+      </div>
     </header>
   );
 }

@@ -63,7 +63,7 @@ Another program grabs the GPU for 10 seconds. Always-GPU queues behind it and is
 ## The dashboard
 
 <p align="center">
-  <img src="assets/dashboard.png" width="880" alt="The QUANTA dashboard: deadline misses 0.00%, task latency p95 8.0 ms, robot on CPU in Offload mode, link RTT p95 0.60 ms; the placement board with predicted latency per target for each task; the robot's mode, onboard and offload times; a 60-second demo script.">
+  <img src="assets/dashboard.png" width="880" alt="The QUANTA dashboard: key numbers in the centre (deadline misses 0.00%, task latency p95 10.1 ms, robot task on the laptop CPU, link round trip p95 0.85 ms, GPU kernel busy 15%) above the robot's mode and controls; predicted latency per target for each task and the network on the left; latency timelines per workload on the right.">
 </p>
 
 Every decision is on screen: what each target would cost for each task, which one won and why, the robot's mode, the link's round-trip time, the GPU's clock and temperature. Nothing is typed in by hand: every number is a live measurement from the engine. Panels can be dragged, resized, hidden and exported as a layout.

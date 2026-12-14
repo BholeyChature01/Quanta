@@ -5,8 +5,8 @@ export interface LayoutCell { i: string; x: number; y: number; w: number; h: num
 export interface SavedLayout { items: LayoutCell[]; hidden: string[] }
 interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void }
 
-// v3: default layout changed (v2: dark redesign, v3: taller Controls); older saved layouts are ignored once.
-export const LAYOUT_KEY = 'quanta.layout.v3';
+// v4: default layout changed (v2: dark redesign, v3: taller Controls, v4: three columns, key numbers centred); older saved layouts are ignored once.
+export const LAYOUT_KEY = 'quanta.layout.v4';
 
 export const defaultLayout = (): SavedLayout => structuredClone(defaults as SavedLayout);
 
@@ -49,3 +49,27 @@ export function loadLayout(storage: KV): SavedLayout {
 export function saveLayout(storage: KV, l: SavedLayout): void {
   storage.setItem(LAYOUT_KEY, JSON.stringify(l));
 }
+
+/**
+ * Narrow screens: every panel full width, not saved. Panels that sit side by side form a band;
+ * bands keep their order, and inside a band the centre column (the key numbers) comes first.
+ */
+export const stackLayout = (items: LayoutCell[]): LayoutCell[] => {
+  const byRow = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+  const fromCentre = (c: LayoutCell) => Math.abs(c.x + c.w / 2 - 6);
+  const bands: LayoutCell[][] = [];
+  let bandEnd = -1;
+  for (const c of byRow) {
+    if (c.y >= bandEnd) bands.push([]);
+    bands[bands.length - 1].push(c);
+    bandEnd = Math.max(bandEnd, c.y + c.h);
+  }
+  let y = 0;
+  return bands
+    .flatMap((band) => band.sort((a, b) => fromCentre(a) - fromCentre(b) || a.x - b.x || a.y - b.y))
+    .map((c) => {
+      const cell = { i: c.i, x: 0, y, w: 12, h: c.h };
+      y += c.h;
+      return cell;
+    });
+};

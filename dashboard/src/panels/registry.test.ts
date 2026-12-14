@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import layout from '../../layouts/default.json';
 import { registry } from './registry';
-import { LAYOUT_KEY, loadLayout, parseLayoutJson, type SavedLayout } from '../layout/layoutStore';
+import { LAYOUT_KEY, loadLayout, parseLayoutJson, stackLayout, type SavedLayout } from '../layout/layoutStore';
 
 describe('panel registry', () => {
   it('layout ids and registry ids match', () => {
@@ -35,5 +35,31 @@ describe('layout store', () => {
     expect(parseLayoutJson('[]')).toBeNull();
     const good: SavedLayout = { items: [{ i: 'controls', x: 0, y: 0, w: 3, h: 4 }], hidden: ['pipeline'] };
     expect(parseLayoutJson(JSON.stringify(good))).toEqual(good);
+  });
+});
+
+describe('narrow screens', () => {
+  it('stacks panels full width in reading order (row, then column)', () => {
+    const out = stackLayout([
+      { i: 'b', x: 6, y: 0, w: 6, h: 3 },
+      { i: 'c', x: 0, y: 5, w: 12, h: 2 },
+      { i: 'a', x: 0, y: 0, w: 6, h: 4 },
+    ]);
+    expect(out).toEqual([
+      { i: 'a', x: 0, y: 0, w: 12, h: 4 },
+      { i: 'b', x: 0, y: 4, w: 12, h: 3 },
+      { i: 'c', x: 0, y: 7, w: 12, h: 2 },
+    ]);
+  });
+
+  it('puts the centre column first within a band of side-by-side panels', () => {
+    const out = stackLayout([
+      { i: 'left', x: 0, y: 0, w: 3, h: 10 },
+      { i: 'mid', x: 3, y: 0, w: 6, h: 4 },
+      { i: 'mid2', x: 3, y: 4, w: 6, h: 6 },
+      { i: 'right', x: 9, y: 0, w: 3, h: 10 },
+      { i: 'below', x: 0, y: 10, w: 12, h: 5 },
+    ]);
+    expect(out.map((c) => c.i)).toEqual(['mid', 'mid2', 'left', 'right', 'below']);
   });
 });

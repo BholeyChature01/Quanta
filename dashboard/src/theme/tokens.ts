@@ -1,6 +1,7 @@
 // All colours, fonts, spacing and radii (CLAUDE.md §10). "Chart table at night" (2026-12-14): the
 // user's palette #111844 navy, #4B5694 indigo slate, #7288AE steel, #EAE0CF cream. Change values
-// here, never inside panels. Exposed as CSS variables --q-<name>.
+// here, never inside panels. Exposed as CSS variables --q-<name>. Type and components follow the
+// Warp-style pass (2026-12-14): monospace titles, labels and figures, near-square frames, bordered chips.
 export const tokens = {
   // surfaces: the navy, stepped toward the indigo slate; hairlines are cream at low opacity
   bg: '#111844',
@@ -35,14 +36,14 @@ export const tokens = {
   fontSize: '13px',
   fontSizeSmall: '12px',
   fontSizeLarge: '15px',
-  fontSizeStat: '22px',
+  fontSizeStat: '30px',
   // space + shape
   space1: '4px',
   space2: '8px',
   space3: '12px',
   space4: '16px',
-  radius: '12px',
-  radiusSmall: '8px',
+  radius: '4px',
+  radiusSmall: '2px',
   gridRowHeight: 30, // px per layout row
 } as const;
 
