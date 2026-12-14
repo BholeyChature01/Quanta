@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findBinary, notFoundMessage } from '../src/binaries.js';
 import { robotUrls } from '../src/net.js';
 import { startServer } from '../src/server.js';
 
@@ -15,7 +16,8 @@ const usage = `Usage: quanta start [--engine <path>] [--fits <fits.json>] [--por
                     [--seconds S] [--onboard-ms 20] [--hide-ball A-B]
 
 start:
-  --engine      quanta-engine binary (default: ./build/quanta-engine[.exe])
+  --engine      quanta-engine binary (default: from the quanta-robotics-<platform> package,
+                else ./build/quanta-engine[.exe])
   --fits        cost model fits (default: bench/results/fits.json)
   --port        dashboard port on 127.0.0.1 (default 7878)
   --robot-port  port robots connect to, on all interfaces (default 7879, 0 = off)
@@ -74,10 +76,9 @@ async function main() {
     console.error(usage);
     return o.cmd ? 1 : 0;
   }
-  const exeName = process.platform === 'win32' ? 'quanta-engine.exe' : 'quanta-engine';
-  const engine = path.resolve(o.engine ?? path.join('build', exeName));
-  if (!fs.existsSync(engine)) {
-    console.error(`quanta: engine not found at ${engine}. Build it (see CLAUDE.md §9) or pass --engine <path>.`);
+  const { path: engine, tried } = findBinary('quanta-engine', { flag: o.engine });
+  if (!engine || !fs.existsSync(engine)) {
+    console.error(notFoundMessage('quanta-engine', engine ? [engine] : tried, '--engine <path>'));
     return 1;
   }
   const fits = path.resolve(o.fits ?? path.join('bench', 'results', 'fits.json'));
@@ -120,10 +121,9 @@ async function runSim(o) {
       'To try it without hardware: quanta robot --sim');
     return 1;
   }
-  const exeName = process.platform === 'win32' ? 'quanta-sim-robot.exe' : 'quanta-sim-robot';
-  const bin = path.resolve(o.simBin ?? path.join('build', 'robot', exeName));
-  if (!fs.existsSync(bin)) {
-    console.error(`quanta: simulated robot not found at ${bin}. Build the engine (CLAUDE.md §9) or pass --sim-bin.`);
+  const { path: bin, tried } = findBinary('quanta-sim-robot', { flag: o.simBin });
+  if (!bin || !fs.existsSync(bin)) {
+    console.error(notFoundMessage('quanta-sim-robot', bin ? [bin] : tried, '--sim-bin <path>'));
     return 1;
   }
   const args = ['--server', o.server ?? 'ws://127.0.0.1:7879/'];
