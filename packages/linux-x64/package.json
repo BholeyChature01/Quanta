@@ -1,0 +1,11 @@
+{
+  "name": "quanta-robotics-linux-x64",
+  "version": "0.1.0",
+  "description": "The Linux x64 binaries (quanta-engine, quanta-sim-robot) for quanta-robotics",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/BholeyChature01/Quanta.git" },
+  "os": ["linux"],
+  "cpu": ["x64"],
+  "files": ["bin/"],
+  "preferUnplugged": true
+}
