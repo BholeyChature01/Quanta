@@ -1,7 +1,7 @@
 // Small WebSocket client (RFC 6455, ws:// only, binary messages) for boards without a WebSocket
 // library. step() does all network work and is meant to run on its own task/thread; the robot's
-// loop only touches the message queues, so a slow connect never delays the safety checks
-// (CLAUDE.md §8 rule 1). Never touches the motors.
+// loop only touches the message queues, so a slow connect never delays the safety checks.
+// Never touches the motors.
 #pragma once
 
 #include <stddef.h>

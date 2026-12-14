@@ -14,7 +14,7 @@
 //     if (frameReady) robot.process(rgb, w, h);
 //   }
 //
-// Safety (CLAUDE.md §8) runs in update() on your loop and never waits for the network: the
+// Safety runs in update() on your loop and never waits for the network: the
 // network runs on its own FreeRTOS task on the other core.
 #pragma once
 

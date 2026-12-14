@@ -1,5 +1,5 @@
 // Finds quanta-engine and quanta-sim-robot: --flag, then the installed platform package
-// (esbuild pattern, CLAUDE.md §3), then a dev build in ./build/.
+// (esbuild pattern), then a dev build in ./build/.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,6 +43,6 @@ export function findBinary(
 export function notFoundMessage(name, tried, flagName) {
   return (
     `quanta: ${name} not found (tried: ${tried.join(', ')}). Supported: Windows x64, Linux x64 ` +
-    `(npm installs quanta-robotics-<platform>-x64). In this repo, build it (CLAUDE.md §9) or pass ${flagName}.`
+    `(npm installs quanta-robotics-<platform>-x64). In this repo, build it (see README) or pass ${flagName}.`
   );
 }

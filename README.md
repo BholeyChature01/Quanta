@@ -159,7 +159,7 @@ npm install && npm run build && npm test
 node cli/bin/quanta.js start
 ```
 
-On Windows, run these from a shell set up by `vcvars64.bat` (Visual Studio Build Tools). Everything else, including the benchmarks and the evaluation, is in [CLAUDE.md §9](CLAUDE.md#9-commands).
+On Windows, run these from a shell set up by `vcvars64.bat` (Visual Studio Build Tools). The benchmarks and the evaluation are scripts in `bench/`.
 
 ## What's in here
 

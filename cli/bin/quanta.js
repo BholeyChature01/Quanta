@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // quanta start: launches the engine (`quanta-engine live`), relays its events to the dashboard
 // and serves the dashboard. quanta robot --sim: runs the simulated robot (robot library example).
-// Never does compute (CLAUDE.md §10).
+// Never does compute.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -15,7 +15,7 @@ export function lineSplitter(onLine) {
   };
 }
 
-// Idle OpenMP threads sleep instead of spin: ~4x less engine CPU, same latency (CLAUDE.md §2).
+// Idle OpenMP threads sleep instead of spin: ~4x less engine CPU, same latency.
 export const engineEnv = () => ({ OMP_WAIT_POLICY: 'PASSIVE', ...process.env });
 
 /**

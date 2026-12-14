@@ -1,4 +1,4 @@
-// QUANTA robot link protocol, version 1 (protocol/PROTOCOL.md, CLAUDE.md §7).
+// QUANTA robot link protocol, version 1 (protocol/PROTOCOL.md).
 // Portable: no OS, no exceptions. Shared by the robot library, the Arduino library and the engine.
 #pragma once
 
@@ -30,7 +30,7 @@ enum class MsgType : uint16_t {
 
 enum class PixelFormat : uint8_t { Rgb888 = 1, Jpeg = 2 };
 
-/// Robot modes (CLAUDE.md §8 rule 5).
+/// Robot modes.
 enum ModeCode : uint8_t { kModeOffload = 0, kModeLocal = 1, kModeSafeStop = 2 };
 /// Placement targets on the wire (same numbers as the engine's Target enum).
 enum TargetCode : uint8_t { kTargetRobot = 0, kTargetCpu = 1, kTargetGpu = 2 };

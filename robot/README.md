@@ -19,7 +19,7 @@ npx quanta-robotics start          # Windows or Linux x64, Node 20+; NVIDIA driv
 
 The first start measures the laptop's CPU and GPU for the cost model (about 15 s, cached; redo it
 with `npx quanta-robotics calibrate`). Until the package is on npm, build this repository
-(CLAUDE.md §9) and run `node cli/bin/quanta.js start` from its root instead.
+and run `node cli/bin/quanta.js start` from its root instead.
 
 It opens the dashboard and prints the address robots use, e.g.
 `robots connect to ws://192.168.1.20:7879/`. Add `--robot-token <secret>` so only your robot can
@@ -101,7 +101,7 @@ never delays `update()` and the obstacle stop.
 | Same task on CPU or GPU, cost model, placement | | ✔ |
 | Dashboard | | ✔ |
 
-## Safety rules the library enforces (CLAUDE.md §8)
+## Safety rules the library enforces
 
 1. The obstacle check and the watchdog run in `update()` on your thread and never wait for the
    network or the laptop.

@@ -86,7 +86,7 @@ struct WorkloadOutput {
   uint64_t blob_count = 0, blob_sum_x = 0, blob_sum_y = 0;
 };
 
-/// Common interface exposed by every workload (§10 of CLAUDE.md).
+/// Common interface exposed by every workload.
 class Workload {
  public:
   virtual ~Workload() = default;

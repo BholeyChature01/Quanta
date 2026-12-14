@@ -1,4 +1,4 @@
-// Robot library behaviour, one test per CLAUDE.md §8 safety rule. Fake clock + fake transport.
+// Robot library behaviour, one test per safety rule (robot/README.md). Fake clock + fake transport.
 #include <deque>
 #include <string>
 #include <vector>

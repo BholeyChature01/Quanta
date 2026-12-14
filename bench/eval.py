@@ -33,7 +33,7 @@ os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
 
 EXE = ".exe" if os.name == "nt" else ""
 WARMUP_S = 3.0
-DEADLINE_MS = 100.0  # frame_deadline_ms default (CLAUDE.md §5)
+DEADLINE_MS = 100.0  # frame_deadline_ms default
 POLICIES = ["quanta", "local", "offload"]
 # condition -> (duration s, [(t s after warm-up, net command)])
 CONDITIONS = {

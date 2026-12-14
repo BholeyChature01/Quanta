@@ -16,7 +16,7 @@ struct NetFault {
   bool cut = false;        // link down both ways
 };
 
-/// Measured link state for the network terms of the cost model (CLAUDE.md §5):
+/// Measured link state for the network terms of the cost model:
 /// T_send(bytes) = bytes / bandwidth + RTT_p / 2, with RTT_p the `rtt_percentile` of the last
 /// `rtt_window` ping samples. Not thread-safe: owned by the robot service thread.
 class LinkModel {

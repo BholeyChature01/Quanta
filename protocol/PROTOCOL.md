@@ -41,7 +41,7 @@ writes them to the engine's stdin.
 | `has_gpu` | bool | a CUDA GPU is usable |
 | `gpu_name` | string \| null | |
 | `omp_threads` | int | OpenMP threads used by the CPU target |
-| `config` | object | every tunable from CLAUDE.md §5 by name (`frame_deadline_ms`, `safety_margin_ms`, `ema_alpha`, `rtt_window`, `rtt_percentile`, `hysteresis_gain`, `hysteresis_frames`, `watchdog_ms`, `gpu_load_cap`, `reserved_cpu_cores`, `max_kernel_ms`, `max_frame_kb`, `send_queue_depth`, `telemetry_hz`) |
+| `config` | object | every tunable by name (`frame_deadline_ms`, `safety_margin_ms`, `ema_alpha`, `rtt_window`, `rtt_percentile`, `hysteresis_gain`, `hysteresis_frames`, `watchdog_ms`, `gpu_load_cap`, `reserved_cpu_cores`, `max_kernel_ms`, `max_frame_kb`, `send_queue_depth`, `telemetry_hz`) |
 | `workloads` | array | `{name, unit, size}`; `size` (units per task) is `null` until a demo builds its inputs — use `placement.workloads[].size` |
 
 **`state`** — on every change and once a second.
@@ -193,7 +193,7 @@ what the robot follows now) · `u8 reserved` · `f32 local_ms` (EMA of on-robot 
 
 ### Rules
 
-- **Validity (CLAUDE.md §8 rule 2):** the robot applies a COMMAND only if `seq_of_frame >
+- **Validity:** the robot applies a COMMAND only if `seq_of_frame >
   last_applied_seq` and its own clock `now < t_capture(seq_of_frame) + valid_for_ms`, where
   `t_capture(seq)` is the value the robot stored when it sent that frame. The echoed header
   t_capture is never trusted. Probe replies are never applied.

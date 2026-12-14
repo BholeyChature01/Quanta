@@ -7,12 +7,11 @@ cli/dashboard-dist/
 packages/*/bin/
 *.tgz
 
-# benchmark output: raw dumps stay local (CLAUDE.md §11); small samples are committed
+# benchmark output: raw dumps stay local; small samples are committed
 bench/results/*
 !bench/results/samples/
 
 # tool state
-.superpowers/
 __pycache__/
 *.pyc
 .vscode/

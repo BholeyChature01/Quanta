@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(QUANTA_CUDA "Enable CUDA support" ON)
-# GCC/Clang -march. Dev builds tune for this CPU (CLAUDE.md §6.2); release binaries use a
+# GCC/Clang -march. Dev builds tune for this CPU; release binaries use a
 # portable baseline so they run on any x86-64 laptop (release.yml passes x86-64-v2).
 set(QUANTA_MARCH "native" CACHE STRING "GCC/Clang -march value")
 

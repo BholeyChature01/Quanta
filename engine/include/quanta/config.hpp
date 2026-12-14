@@ -5,7 +5,7 @@
 
 namespace quanta {
 
-/// Tunable configuration parameters for QUANTA (§5 of CLAUDE.md).
+/// Tunable configuration parameters for QUANTA.
 struct Config {
   double frame_deadline_ms = 100.0;
   double safety_margin_ms = 10.0;

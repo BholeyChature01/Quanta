@@ -8,7 +8,7 @@
 using namespace quanta::proto;
 
 void test_protocol() {
-  // Header layout is fixed by CLAUDE.md §7: 24 bytes, little-endian, magic QNTA.
+  // Header layout is fixed by protocol/PROTOCOL.md: 24 bytes, little-endian, magic QNTA.
   RobotStatus st;
   st.mode = 1;
   st.obstacle = 1;

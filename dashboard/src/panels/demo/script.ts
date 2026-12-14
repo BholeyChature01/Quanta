@@ -1,6 +1,6 @@
 import type { Command } from '../../data/types';
 
-/** The 60 s robot demo (CLAUDE.md §12): link faults on a timeline, sent from the dashboard. */
+/** The 60 s robot demo: link faults on a timeline, sent from the dashboard. */
 export interface DemoStep {
   at_s: number;
   label: string;

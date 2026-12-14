@@ -1,4 +1,4 @@
-// All colours, fonts, spacing and radii (CLAUDE.md §10). "Chart table at night" (2026-12-14): the
+// All colours, fonts, spacing and radii. "Chart table at night" (2026-12-14): the
 // user's palette #111844 navy, #4B5694 indigo slate, #7288AE steel, #EAE0CF cream. Change values
 // here, never inside panels. Exposed as CSS variables --q-<name>. Type and components follow the
 // Warp-style pass (2026-12-14): monospace titles, labels and figures, near-square frames, bordered chips.

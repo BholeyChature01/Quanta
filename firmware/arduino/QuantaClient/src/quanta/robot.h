@@ -1,5 +1,5 @@
 // QUANTA robot library: add to your robot program, give it camera frames and three callbacks.
-// The safety layer (CLAUDE.md §8) lives here and never depends on the network or the engine:
+// The safety layer lives here and never depends on the network or the engine:
 //  - obstacle() is polled on every update(); true stops the motors in any mode;
 //  - a command is applied only if seq_of_frame > last applied and now < t_capture(seq) + valid_for,
 //    with t_capture taken from this robot's own record of the frame;
@@ -27,7 +27,7 @@ const char* mode_name(Mode m);
 struct RobotConfig {
   std::string name = "robot";
   std::string token;            // must match the engine's --robot-token, if it has one
-  uint16_t watchdog_ms = 200;   // CLAUDE.md §5 watchdog_ms
+  uint16_t watchdog_ms = 200;   // default watchdog_ms
   uint16_t hysteresis_frames = 5;
   uint16_t probe_every = 5;     // frames between laptop probes while not offloading
   uint16_t local_refresh_ms = 1000;  // while offloading, re-time the onboard model this often
