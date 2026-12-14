@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/quanta-robotics"><img src="https://img.shields.io/npm/v/quanta-robotics?style=flat-square&color=4b5694&labelColor=111844" alt="npm version"></a>
   <img src="https://img.shields.io/badge/license-MIT-4b5694?style=flat-square&labelColor=111844" alt="MIT license">
   <img src="https://img.shields.io/badge/laptop-Windows%20%7C%20Linux%20x64-4b5694?style=flat-square&labelColor=111844" alt="Windows and Linux x64">
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-4b5694?style=flat-square&labelColor=111844" alt="Node 20 or newer">
@@ -89,8 +90,6 @@ Every decision is on screen: what each target would cost for each task, which on
 The laptop advises where to compute. The robot decides what its motors do.
 
 ## Quick start
-
-> **Status:** v0.1.0 is being packaged for npm. Until it is published, [build from source](#build-from-source) and run the same commands with `node cli/bin/quanta.js` from the repository root.
 
 On the laptop (Windows or Linux x64, Node 20 or newer; an NVIDIA driver is optional):
 

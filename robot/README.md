@@ -18,8 +18,7 @@ npx quanta-robotics start          # Windows or Linux x64, Node 20+; NVIDIA driv
 ```
 
 The first start measures the laptop's CPU and GPU for the cost model (about 15 s, cached; redo it
-with `npx quanta-robotics calibrate`). Until the package is on npm, build this repository
-and run `node cli/bin/quanta.js start` from its root instead.
+with `npx quanta-robotics calibrate`).
 
 It opens the dashboard and prints the address robots use, e.g.
 `robots connect to ws://192.168.1.20:7879/`. Add `--robot-token <secret>` so only your robot can
