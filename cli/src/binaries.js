@@ -1,5 +1,3 @@
-// Finds quanta-engine and quanta-sim-robot: --flag, then the installed platform package
-// (esbuild pattern), then a dev build in ./build/.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';

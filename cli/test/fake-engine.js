@@ -1,5 +1,3 @@
-// Stands in for quanta-engine live: prints hello + state, echoes each stdin line as an event,
-// exits on {"cmd":"quit"} or {"cmd":"crash"} (code 3). Writes in odd chunks on purpose.
 import readline from 'node:readline';
 
 const out = (o) => process.stdout.write(JSON.stringify(o) + '\n');

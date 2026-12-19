@@ -11,7 +11,6 @@ const uptime = (s: number) => {
   return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m > 0 ? `${m} min ${Math.floor(s % 60)} s` : `${Math.floor(s)} s`;
 };
 
-/** Mark: one source routed to three targets. */
 function Mark() {
   return (
     <svg className="q-brand-mark" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>

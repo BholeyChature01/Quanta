@@ -1,5 +1,3 @@
-// Cost model fits: --fits, then the repo's bench/results/fits.json, then a per-user cache that
-// the first start fills by measuring this machine (quanta-engine bench + fit).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -35,8 +33,6 @@ function run(engine, args) {
   });
 }
 
-/** Measure this machine into outFile. Written to a temp dir, then moved, so a crash or
- *  Ctrl+C never leaves a half-written fits file (and two first starts don't mix). */
 export async function calibrate(engine, outFile, { log = console.log, workloads = ['blur', 'voxel', 'matmul', 'follow'] } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'quanta-calibrate-'));
   try {
@@ -48,7 +44,7 @@ export async function calibrate(engine, outFile, { log = console.log, workloads 
     const fitsTmp = path.join(tmp, 'fits.json');
     await run(engine, ['fit', '--in', tmp, '--out', fitsTmp]);
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    const staged = `${outFile}.${process.pid}.tmp`; // same folder as outFile, so the rename is atomic
+    const staged = `${outFile}.${process.pid}.tmp`;
     fs.copyFileSync(fitsTmp, staged);
     fs.renameSync(staged, outFile);
   } finally {

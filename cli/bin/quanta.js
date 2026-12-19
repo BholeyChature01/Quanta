@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// quanta start: launches the engine (`quanta-engine live`), relays its events to the dashboard
-// and serves the dashboard. quanta robot --sim: runs the simulated robot (robot library example).
-// Never does compute.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -135,7 +132,6 @@ async function main() {
   return 0;
 }
 
-/** quanta robot --sim: the simulated robot, stdio passed through; exits with it. */
 async function runSim(o) {
   if (!o.sim) {
     console.error('quanta robot: QUANTA runs inside your robot program as a library (see robot/README.md).\n' +

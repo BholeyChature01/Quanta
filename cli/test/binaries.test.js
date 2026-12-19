@@ -5,8 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { findBinary, platformPackage } from '../src/binaries.js';
 
-// A folder with a space in its name (Review Focus 4), holding a fake installed platform package
-// and a fake dev build.
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'quanta bin test '));
   const pkg = path.join(root, 'node_modules', 'quanta-robotics-win32-x64');

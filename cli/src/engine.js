@@ -1,6 +1,5 @@
 import { spawn } from 'node:child_process';
 
-/** Returns a feed(chunk) function that calls onLine for every complete line (\n or \r\n). */
 export function lineSplitter(onLine) {
   let buf = '';
   return (chunk) => {
@@ -15,13 +14,8 @@ export function lineSplitter(onLine) {
   };
 }
 
-// Idle OpenMP threads sleep instead of spin: ~4x less engine CPU, same latency.
 export const engineEnv = () => ({ OMP_WAIT_POLICY: 'PASSIVE', ...process.env });
 
-/**
- * Spawns the engine ([exe, ...args]). onEvent(obj) per JSON line on stdout; stderr is passed to
- * our stderr; onExit({code, signal}) once. Returns {write(line), stop(), running()}.
- */
 export function spawnEngine(cmd, { onEvent, onExit }) {
   const child = spawn(cmd[0], cmd.slice(1), { stdio: ['pipe', 'pipe', 'inherit'], env: engineEnv() });
   let alive = true;
@@ -36,7 +30,7 @@ export function spawnEngine(cmd, { onEvent, onExit }) {
       }
     }),
   );
-  child.stdin.on('error', () => {}); // EPIPE after the engine died: reported via exit instead
+  child.stdin.on('error', () => {});
   const finish = (code, signal) => {
     if (!alive) return;
     alive = false;
@@ -54,7 +48,6 @@ export function spawnEngine(cmd, { onEvent, onExit }) {
       if (alive) child.stdin.write(line + '\n');
       return alive;
     },
-    /** Asks the engine to quit (stdin EOF), kills it after 3 s. */
     stop: async () => {
       if (alive) {
         child.stdin.end();

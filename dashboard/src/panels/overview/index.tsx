@@ -19,7 +19,6 @@ function Stat({ label, value, sub, tone, children }: {
   );
 }
 
-/** Headline numbers across demo, robot link and hardware, last ~10 s. */
 export function OverviewPanel() {
   const o = useDash(selectOverview);
   const missTone = o.missPct == null ? undefined : o.missPct < 1 ? 'ok' : o.missPct < 5 ? 'warn' : 'bad';

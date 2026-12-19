@@ -1,4 +1,3 @@
-// npm run dev: engine + relay (CLI, port 7878) and the Vite dev server (5173) together.
 import { spawn } from 'node:child_process';
 
 const kids = [

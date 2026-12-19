@@ -15,11 +15,9 @@ import { RobotPanel } from './robot';
 export interface PanelDef {
   title: string;
   component: FC;
-  /** Grid units (12 columns, rows of tokens.gridRowHeight px) when re-added after hiding. */
   defaultSize: { w: number; h: number };
 }
 
-/** Every panel, by id. Adding a panel = one entry here + one in layouts/default.json. */
 export const registry: Record<PanelId, PanelDef> = {
   overview: { title: 'Overview', component: OverviewPanel, defaultSize: { w: 12, h: 4 } },
   events: { title: 'Events', component: EventsPanel, defaultSize: { w: 4, h: 11 } },

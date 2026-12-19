@@ -10,7 +10,6 @@ import { tokens } from '../../theme/tokens';
 
 const ms = (v: number | null | undefined, d = 2) => (v == null ? '–' : `${v.toFixed(d)} ms`);
 
-/** Robot link: RTT (percentile used by the cost model), bandwidth, and the fault injector. */
 export function NetworkPanel() {
   const n = useDash(selectNet);
   const l = n.latest;

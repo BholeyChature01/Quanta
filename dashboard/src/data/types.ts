@@ -1,4 +1,3 @@
-// Engine -> dashboard events, mirroring protocol/PROTOCOL.md (protocol version 3).
 export type Target = 'cpu' | 'gpu' | 'robot' | 'fallback';
 
 export interface Config {
@@ -22,7 +21,6 @@ export interface HwStatsEvent {
   gpu_temp_c: number | null; gpu_sm_clock_mhz: number | null; gpu_mem_used_mb: number | null;
   gpu_mem_total_mb: number | null; gpu_throttle: string[] | null;
 }
-/** null = not computable yet (e.g. link not measured: infinite network time). */
 export interface Candidate {
   target: Target; t_send_ms: number | null; t_queue_ms: number; t_compute_ms: number;
   t_return_ms: number | null; t_total_ms: number | null; meets_deadline: boolean; overloaded: boolean;
@@ -51,13 +49,11 @@ export interface ModeChangedEvent {
   type: 'mode_changed'; t_ms: number; what: 'demo' | 'hog' | 'net' | 'policy'; on: boolean; reason: string;
 }
 export type RobotMode = 'Offload' | 'Local' | 'SafeStop';
-/** Who places the robot's task: QUANTA, or a Phase 4 baseline. */
 export type RobotPolicy = 'quanta' | 'local' | 'offload';
 export interface RobotStatsEvent {
   type: 'robot_stats'; t_ms: number; enabled: boolean; port: number; connected: boolean;
   policy: RobotPolicy;
   name: string | null; peer: string | null; mode: RobotMode | null; obstacle: boolean | null;
-  /** What the robot follows now / what the engine decided. */
   robot_placement: Target | null; placement: Target | null;
   local_ms: number | null; last_offload_ms: number | null;
   frames: number; probes: number; sensors: number; commands: number; bad_frames: number;
@@ -89,7 +85,6 @@ export type EngineEvent =
   | ModeChangedEvent | DemoSummaryEvent | ErrorEvent | EngineExitEvent | RobotStatsEvent
   | NetStatsEvent | RobotLogEvent;
 
-/** Browser -> engine commands (validated again by the CLI). */
 export type Command =
   | { cmd: 'start'; policy?: 'quanta' | 'gpu'; seconds?: number }
   | { cmd: 'stop' }

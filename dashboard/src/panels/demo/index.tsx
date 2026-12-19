@@ -10,7 +10,6 @@ const POLICIES: { id: RobotPolicy; label: string }[] = [
   { id: 'offload', label: 'Always offload' },
 ];
 
-/** 60 s robot demo: who places the robot's task, and a scripted run of link faults. */
 export function DemoPanel() {
   const conn = useDash((s) => s.conn);
   const robot = useDash((s) => (s.robot?.enabled ? s.robot : null));
@@ -21,7 +20,7 @@ export function DemoPanel() {
 
   useEffect(() => {
     if (start === null) return;
-    if (conn !== 'open') {  // commands would be lost: stop rather than run half a script
+    if (conn !== 'open') {
       setStart(null);
       setNote('Stopped: the relay went offline. Clear the link faults in Network once it is back.');
       return;

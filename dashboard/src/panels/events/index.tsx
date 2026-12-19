@@ -1,7 +1,6 @@
 import { selectFeed } from '../../data/selectors';
 import { useDash } from '../../data/store';
 
-/** What changed and when (engine time), newest first. */
 export function EventsPanel() {
   const feed = useDash(selectFeed);
   if (!feed.length) return <div className="q-empty"><b>No events yet</b>Mode changes, link faults and robot connections show up here.</div>;

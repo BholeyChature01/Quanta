@@ -8,7 +8,6 @@ import { startServer } from '../src/server.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fake = [process.execPath, path.join(here, 'fake-engine.js')];
 
-// Opens a client and collects parsed messages; `until(pred)` resolves with the first match.
 function client(url, origin) {
   const ws = new WebSocket(url.replace('http', 'ws') + '/ws', { origin: origin ?? url });
   const msgs = [];
@@ -33,7 +32,7 @@ function client(url, origin) {
 test('snapshot on connect, command reaches engine, engine exit is relayed', async () => {
   const srv = await startServer({ engineCmd: fake, port: 0, staticDir: here });
   try {
-    await new Promise((r) => setTimeout(r, 300)); // engine has printed hello + state
+    await new Promise((r) => setTimeout(r, 300));
     const c = client(srv.url);
     await c.opened;
     await c.until((m) => m.type === 'hello');
@@ -51,11 +50,9 @@ test('snapshot on connect, command reaches engine, engine exit is relayed', asyn
     c.ws.send('not json');
     await c.until((m) => m.type === 'error' && /JSON/.test(m.message));
 
-    // The fake engine treats "crash" as a fatal error; it bypasses validation via the test hook.
     srv.writeEngine('{"cmd":"crash"}');
     const exit = await c.until((m) => m.type === 'engine_exit');
     assert.equal(exit.code, 3);
-    // Still serving: a new tab gets the exit in its snapshot.
     const c2 = client(srv.url);
     await c2.opened;
     await c2.until((m) => m.type === 'engine_exit');

@@ -27,7 +27,7 @@ describe('layout store', () => {
     const l = loadLayout(storage);
     expect(l.items.map((c) => c.i)).toContain('robot');
     expect(l.items.map((c) => c.i)).toContain('network');
-    expect(l.items.map((c) => c.i)).not.toContain('pipeline'); // still hidden as the user chose
+    expect(l.items.map((c) => c.i)).not.toContain('pipeline');
     expect(l.hidden).toEqual(['pipeline']);
   });
   it('import rejects unknown panel ids and bad shapes', () => {

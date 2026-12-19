@@ -8,9 +8,8 @@ import { tokens } from '../theme/tokens';
 import { TopBar } from './TopBar';
 import { defaultLayout, loadLayout, parseLayoutJson, saveLayout, stackLayout, type SavedLayout } from './layoutStore';
 
-const NARROW_PX = 900; // below this the three columns stack into one
+const NARROW_PX = 900;
 
-/** Draggable/resizable panel grid. Layout persists in localStorage and can be exported/imported. */
 export function Grid() {
   const [layout, setLayoutState] = useState<SavedLayout>(() => loadLayout(localStorage));
   const { width, containerRef, mounted } = useContainerWidth();
@@ -26,7 +25,7 @@ export function Grid() {
   const show = (id: PanelId) => {
     const items = layout.items.some((c) => c.i === id)
       ? layout.items
-      : [...layout.items, { i: id, x: 0, y: 1000, ...registry[id].defaultSize }]; // y large = bottom
+      : [...layout.items, { i: id, x: 0, y: 1000, ...registry[id].defaultSize }];
     setLayout({ items, hidden: layout.hidden.filter((h) => h !== id) });
   };
   const exportJson = () => {

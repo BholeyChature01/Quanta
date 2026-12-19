@@ -1,4 +1,3 @@
-// Browser -> engine commands (protocol/PROTOCOL.md). Only these shapes reach the engine's stdin.
 const SPEC = {
   start: { policy: (v) => v === 'quanta' || v === 'gpu', seconds: (v) => Number.isFinite(v) && v >= 0 },
   stop: {},
@@ -14,7 +13,6 @@ const SPEC = {
 };
 const REQUIRED = { hog: ['on'], policy: ['robot'] };
 
-/** @returns {{ok: true, line: string} | {ok: false, error: string}} */
 export function validateCommand(obj) {
   if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
     return { ok: false, error: 'command must be a JSON object' };

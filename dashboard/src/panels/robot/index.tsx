@@ -11,7 +11,6 @@ const STEPS: { mode: RobotMode; tone: string; hint: string }[] = [
   { mode: 'SafeStop', tone: 'is-bad', hint: 'motors off' },
 ];
 
-/** The robot's own safety-layer mode (Offload ⇄ Local ⇄ SafeStop) and its link numbers. */
 export function RobotPanel() {
   const r = useDash(selectRobot);
   const s = r.stats;

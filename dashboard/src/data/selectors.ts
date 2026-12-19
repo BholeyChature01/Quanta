@@ -11,7 +11,6 @@ export const selectDeadline = (s: DashState) => ({
   margin_ms: s.hello?.config.safety_margin_ms ?? null,
 });
 
-/** Per target: queued work now and tasks/s finished over the last ~second. */
 export function selectPipeline(s: DashState) {
   if (s.state && !s.state.running) return [];
   const last = s.taskStats.last();
@@ -26,7 +25,6 @@ export function selectPipeline(s: DashState) {
 
 export const selectPlacements = (s: DashState) => s.placement?.workloads ?? [];
 
-/** Aligned arrays for one workload's latency chart: x in engine seconds, p50/p95 per target. */
 export function selectLatencySeries(s: DashState, workload: string) {
   const ev = s.taskStats.toArray();
   const t = ev.map((e) => e.t_ms / 1000);
@@ -45,10 +43,6 @@ export function selectLatencySeries(s: DashState, workload: string) {
   return { t, lines, misses };
 }
 
-/**
- * Predicted compute curves scale·(α+β·n) per target on a log grid of n (1e3..1e7, plus the demo
- * size), and the latest measured p50 at the demo size.
- */
 export function selectCurves(s: DashState, workload: string) {
   const demoSize = s.placement?.workloads.find((w) => w.workload === workload)?.size ?? null;
   const grid: number[] = [];
@@ -102,7 +96,6 @@ export const selectRobot = (s: DashState) => ({
   watchdog_ms: s.hello?.config.watchdog_ms ?? null,
 });
 
-/** Network panel: latest stats + aligned series (engine seconds) for RTT and offload latency. */
 export function selectNet(s: DashState) {
   const h = s.netHist.toArray();
   return {
@@ -115,7 +108,6 @@ export function selectNet(s: DashState) {
   };
 }
 
-/** Top bar: connection, engine, GPU, robot and engine uptime (from the latest event time). */
 export const selectTopBar = (s: DashState) => ({
   conn: s.conn,
   engine: s.engine,
@@ -126,9 +118,8 @@ export const selectTopBar = (s: DashState) => ({
   uptime_s: s.hw ? s.hw.t_ms / 1000 : null,
 });
 
-const OVERVIEW_TICKS = 150; // ~10 s at 15 Hz
+const OVERVIEW_TICKS = 150;
 
-/** Overview strip: headline numbers + sparkline series (oldest first). null = no data yet. */
 export function selectOverview(s: DashState) {
   const ts = s.taskStats.toArray().slice(-OVERVIEW_TICKS);
   let tasks = 0, misses = 0;
@@ -171,7 +162,6 @@ export function selectOverview(s: DashState) {
 
 export const selectFeed = (s: DashState) => s.feed;
 
-/** Placement route board: demo workloads plus the connected robot's task, newest decision each. */
 export function selectRoutes(s: DashState) {
   const routes = (s.placement?.workloads ?? []).map((w) => ({
     key: w.workload, name: w.workload, size: w.size as number | null, chosen: w.chosen,

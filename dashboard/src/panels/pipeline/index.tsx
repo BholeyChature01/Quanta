@@ -2,7 +2,6 @@ import { selectPipeline } from '../../data/selectors';
 import { useDash } from '../../data/store';
 import { targetColor } from '../../theme/tokens';
 
-/** Work queued on each laptop target and its throughput. */
 export function PipelinePanel() {
   const rows = useDash(selectPipeline);
   if (!rows.length) return <div className="q-empty"><b>Idle</b>Queues show while a demo runs.</div>;

@@ -40,20 +40,15 @@ function serveStatic(staticDir, req, res) {
   });
 }
 
-/**
- * Starts the engine and the dashboard server on 127.0.0.1.
- * @param {{engineCmd: string[], port?: number, staticDir: string, devOrigins?: string[]}} opts
- * @returns {Promise<{url: string, close: () => Promise<void>, writeEngine: (line: string) => boolean}>}
- */
 export async function startServer({ engineCmd, port = 7878, staticDir, devOrigins = [] }) {
-  const latest = new Map(); // type -> last event, for tabs opened later
+  const latest = new Map();
   const wss = new WebSocketServer({ noServer: true });
   const broadcast = (ev) => {
     const s = JSON.stringify(ev);
     for (const c of wss.clients) if (c.readyState === 1) c.send(s);
   };
   const remember = (ev) => {
-    latest.delete(ev.type); // keep insertion order = recency
+    latest.delete(ev.type);
     latest.set(ev.type, ev);
   };
 
@@ -77,7 +72,6 @@ export async function startServer({ engineCmd, port = 7878, staticDir, devOrigin
   });
   const actualPort = server.address().port;
   const url = `http://127.0.0.1:${actualPort}`;
-  // Only our own pages may drive the engine (the GPU hog); blocks cross-site WebSocket use.
   const allowed = new Set([url, `http://localhost:${actualPort}`, ...devOrigins]);
 
   server.on('upgrade', (req, socket, head) => {
@@ -109,7 +103,7 @@ export async function startServer({ engineCmd, port = 7878, staticDir, devOrigin
 
   return {
     url,
-    writeEngine: (line) => engine.write(line), // raw write, for tests
+    writeEngine: (line) => engine.write(line),
     close: async () => {
       await engine.stop();
       for (const c of wss.clients) c.terminate();

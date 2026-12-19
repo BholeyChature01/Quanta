@@ -1,6 +1,5 @@
 import { alpha } from '../theme/tokens';
 
-/** Tiny trend line with a soft area fill (SVG; for a few hundred points per update). */
 export function Spark({ values, color, min = 0, max }: { values: number[]; color: string; min?: number; max?: number }) {
   if (values.length < 2) return <svg className="q-spark" aria-hidden />;
   const hi = Math.max(max ?? -Infinity, ...values);
