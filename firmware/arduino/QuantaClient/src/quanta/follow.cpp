@@ -25,17 +25,16 @@ DriveCommand follow_command(const Blob& b, int w, int h, const proto::FollowPara
   DriveCommand c;
   if (w <= 0 || h <= 0 || b.count < p.min_area_px) return c;
   c.valid = true;
-  float off = (b.cx() - 0.5f * (w - 1)) / (0.5f * w);  // -1 left .. +1 right
+  float off = (b.cx() - 0.5f * (w - 1)) / (0.5f * w);
   if (off > 1.0f) off = 1.0f;
   if (off < -1.0f) off = -1.0f;
   c.angular = -off * p.max_angular;
   const float area = static_cast<float>(b.count) / (static_cast<float>(w) * h);
   float speed = p.target_area_frac > 0.0f ? 1.0f - area / p.target_area_frac : 0.0f;
   if (speed < 0.0f) speed = 0.0f;
-  // Turn first, then drive: less forward speed while the target is far off-centre.
   const float centred = 1.0f - (off < 0 ? -off : off);
   c.linear = p.max_linear * speed * (0.3f + 0.7f * centred);
   return c;
 }
 
-}  // namespace quanta
+}

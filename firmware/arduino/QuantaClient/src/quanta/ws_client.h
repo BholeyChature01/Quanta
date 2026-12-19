@@ -1,7 +1,3 @@
-// Small WebSocket client (RFC 6455, ws:// only, binary messages) for boards without a WebSocket
-// library. step() does all network work and is meant to run on its own task/thread; the robot's
-// loop only touches the message queues, so a slow connect never delays the safety checks.
-// Never touches the motors.
 #pragma once
 
 #include <stddef.h>
@@ -19,18 +15,13 @@
 
 namespace quanta {
 
-/// A byte pipe to the laptop: Arduino WiFiClient, or a desktop socket in tests.
 class ByteStream {
  public:
   virtual ~ByteStream() = default;
-  /// TCP connect. May block (it runs on the network task).
   virtual bool open(const char* host, uint16_t port) = 0;
   virtual bool isOpen() = 0;
-  /// Bytes readable now without blocking.
   virtual int available() = 0;
-  /// Reads up to n bytes (at most available()); returns the count.
   virtual int read(uint8_t* buf, size_t n) = 0;
-  /// Writes all n bytes or returns false.
   virtual bool write(const uint8_t* buf, size_t n) = 0;
   virtual void close() = 0;
 };
@@ -43,18 +34,14 @@ class WsClient : public Transport {
   WsClient(ByteStream& io, NowUs now_us, Random32 random32);
   void setServer(const std::string& host, uint16_t port, const std::string& path = "/");
 
-  /// One round of network work: connect + handshake (retry with 250..2000 ms backoff), write
-  /// queued messages, read and dispatch frames. Returns quickly; call it in a loop.
   void step();
 
   bool connected() override { return state_ == State::Open; }
-  /// Queues one binary message (copied). False if not connected or the queue is full.
   bool send(const std::vector<uint8_t>& msg) override;
   bool receive(std::vector<uint8_t>& msg) override;
   uint64_t last_receive_us() const override { return last_us_; }
   bool answers_pings() const override { return true; }
 
-  /// Engine -> robot messages are < 100 bytes; anything bigger is a broken peer.
   static constexpr size_t kMaxInbound = 4096;
   static constexpr size_t kMaxOutbox = 4;
   static constexpr size_t kMaxInbox = 64;
@@ -78,13 +65,13 @@ class WsClient : public Transport {
   std::atomic<State> state_{State::Closed};
   uint64_t next_try_us_ = 0, deadline_us_ = 0;
   uint32_t backoff_ms_ = 250;
-  std::string reply_;          // handshake response so far
-  std::vector<uint8_t> rx_;    // bytes of frames not yet complete
+  std::string reply_;
+  std::vector<uint8_t> rx_;
 
   std::mutex mu_;
   std::deque<std::vector<uint8_t>> outbox_;
-  std::deque<std::pair<uint64_t, std::vector<uint8_t>>> inbox_;  // (arrival µs, message)
+  std::deque<std::pair<uint64_t, std::vector<uint8_t>>> inbox_;
   uint64_t last_us_ = 0;
 };
 
-}  // namespace quanta
+}

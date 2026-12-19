@@ -6,8 +6,6 @@
 
 namespace quanta {
 
-/// Builds one compact JSON value (engine -> Node event lines, protocol/PROTOCOL.md).
-/// Commas are inserted automatically; non-finite numbers are written as null.
 class JsonWriter {
  public:
   JsonWriter& begin_object();
@@ -27,25 +25,22 @@ class JsonWriter {
   void sep();
   void put_string(const std::string& s);
   std::string out_;
-  std::vector<bool> first_;  // per open container: no element written yet
+  std::vector<bool> first_;
   bool after_key_ = false;
 };
 
-/// One command from Node on the engine's stdin (protocol/PROTOCOL.md).
 struct Command {
-  std::string cmd;                 // start | stop | hog | net | policy | quit
-  std::string policy = "quanta";   // start: quanta | gpu
-  double seconds = 0.0;            // start: 0 = run until stop
-  bool on = false;                 // hog
-  double delay_ms = 0.0;           // net: added one-way delay, 0..60000
-  double jitter_ms = 0.0;          // net: + uniform [0, jitter], 0..60000
-  double drop = 0.0;               // net: loss probability, 0..1
-  bool cut = false;                // net: link down
-  std::string robot_policy;        // policy: quanta | local | offload (robot placement)
+  std::string cmd;
+  std::string policy = "quanta";
+  double seconds = 0.0;
+  bool on = false;
+  double delay_ms = 0.0;
+  double jitter_ms = 0.0;
+  double drop = 0.0;
+  bool cut = false;
+  std::string robot_policy;
 };
 
-/// Parses one command line: a flat JSON object with string/number/bool values only and no keys
-/// besides those of its command. Returns false with `err` set for anything else.
 bool parse_command(const std::string& line, Command& out, std::string& err);
 
-}  // namespace quanta
+}

@@ -14,7 +14,7 @@ namespace {
 constexpr const char* kTask = "follow";
 constexpr size_t kCommandBytes = proto::kHeaderSize + 16;
 
-}  // namespace
+}
 
 const char* robot_policy_name(RobotPolicy p) {
   return p == RobotPolicy::Local ? "local" : p == RobotPolicy::Offload ? "offload" : "quanta";
@@ -41,7 +41,7 @@ uint64_t now_us() {
                                    .count());
 }
 
-}  // namespace
+}
 
 RobotBrain::RobotBrain(const Config& cfg, const sched::CostModel& fits, bool has_gpu,
                        std::function<double()> gpu_load, int omp_threads)
@@ -86,9 +86,6 @@ void RobotBrain::absorb_status(const proto::RobotStatus& s) {
   status_ = s;
   has_status_ = true;
   if (s.local_ms >= 0.0f) local_ms_ = s.local_ms;
-  // Bandwidth: the robot measured capture -> command for a frame we processed. Subtract the
-  // newest RTT, not the window percentile: after a latency step the window is still mostly old
-  // samples and the whole step would be counted as transfer time.
   auto it = processed_.find(s.last_offload_seq);
   if (it != processed_.end() && s.last_offload_ms > 0.0f && link_.has_rtt()) {
     const double transfer =
@@ -115,15 +112,15 @@ void RobotBrain::decide(std::vector<std::vector<uint8_t>>& out) {
   has_decision_ = true;
   const RobotPolicy pol = policy_.load();
   if (pol != applied_policy_) {
-    hysteresis_.reset();  // a baseline's placement must not count as QUANTA's history
+    hysteresis_.reset();
     applied_policy_ = pol;
   }
   Target chosen = Target::Robot;
   if (pol == RobotPolicy::Quanta) {
     chosen = hysteresis_.apply(kTask, decision_);
-    if (chosen == Target::Fallback) chosen = Target::Robot;  // nothing meets the deadline
+    if (chosen == Target::Fallback) chosen = Target::Robot;
   } else if (pol == RobotPolicy::Offload) {
-    chosen = Target::Cpu;  // cheapest laptop target, deadline or not
+    chosen = Target::Cpu;
     double best = INFINITY;
     for (const auto& c : decision_.candidates)
       if (c.target != Target::Robot && c.t_total_ms < best) {
@@ -147,7 +144,7 @@ void RobotBrain::decide(std::vector<std::vector<uint8_t>>& out) {
 }
 
 std::vector<std::vector<uint8_t>> RobotBrain::on_sensor(const proto::RobotStatus& s,
-                                                        uint64_t /*recv_us*/) {
+                                                        uint64_t ) {
   std::vector<std::vector<uint8_t>> out;
   ++sensors_;
   absorb_status(s);
@@ -158,7 +155,7 @@ std::vector<std::vector<uint8_t>> RobotBrain::on_sensor(const proto::RobotStatus
 std::vector<std::vector<uint8_t>> RobotBrain::on_frame(const proto::Decoded& d, uint64_t recv_us) {
   std::vector<std::vector<uint8_t>> out;
   const proto::FrameMsg& f = d.frame;
-  if (f.format != proto::PixelFormat::Rgb888) {  // shortcut: JPEG frames not decoded yet
+  if (f.format != proto::PixelFormat::Rgb888) {
     ++bad_frames_;
     return out;
   }
@@ -168,7 +165,6 @@ std::vector<std::vector<uint8_t>> RobotBrain::on_frame(const proto::Decoded& d, 
   frame_px_ = static_cast<size_t>(f.width) * f.height;
   decide(out);
 
-  // Run on the placement target, or on the best laptop target for probes / robot placement.
   Target exec = placement_ == proto::kTargetGpu ? Target::Gpu : Target::Cpu;
   if (placement_ == proto::kTargetRobot) {
     double best = INFINITY;
@@ -242,4 +238,4 @@ void RobotBrain::fill(RobotSnapshot& s) const {
   s.bandwidth_measured = link_.bandwidth_measured();
 }
 
-}  // namespace quanta
+}

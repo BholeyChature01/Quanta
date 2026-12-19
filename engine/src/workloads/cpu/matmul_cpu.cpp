@@ -50,7 +50,6 @@ class MatmulWorkload final : public Workload {
   }
 
   std::vector<size_t> default_sweep() const override {
-    // Powers of two from 1k to 16M elements (§6.5)
     return {
         1024,
         2048,
@@ -92,7 +91,6 @@ class MatmulWorkload final : public Workload {
       float* c = C + static_cast<size_t>(b) * M * N;
 
       std::fill(c, c + M * N, 0.0f);
-      // ikj loop order for cache-friendly vectorization
       for (int i = 0; i < M; ++i) {
         float* c_row = c + i * N;
         for (int k = 0; k < K; ++k) {
@@ -129,8 +127,8 @@ class MatmulWorkload final : public Workload {
   }
 };
 
-}  // namespace
+}
 
 std::unique_ptr<Workload> make_matmul_workload() { return std::make_unique<MatmulWorkload>(); }
 
-}  // namespace quanta
+}

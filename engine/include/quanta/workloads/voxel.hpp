@@ -19,7 +19,7 @@ struct VoxelInput : public WorkloadInput {
 
 struct VoxelOutput : public WorkloadOutput {
   std::vector<Point3f> centroids;
-  std::vector<int64_t> keys;  // sorted voxel keys for deterministic comparison
+  std::vector<int64_t> keys;
 };
 
 class VoxelWorkload : public Workload {
@@ -37,4 +37,4 @@ class VoxelWorkload : public Workload {
   bool outputs_match(const WorkloadOutput& a, const WorkloadOutput& b) const override;
 };
 
-}  // namespace quanta
+}

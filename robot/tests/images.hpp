@@ -2,7 +2,6 @@
 #include <cstdint>
 #include <vector>
 
-// RGB888 frame: red disc (radius r, r = 0 for none) on a green-grey floor.
 inline std::vector<uint8_t> image_with_disc(int w, int h, int cx, int cy, int r) {
   std::vector<uint8_t> img(static_cast<size_t>(w) * h * 3);
   for (int y = 0; y < h; ++y)

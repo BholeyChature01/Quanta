@@ -78,7 +78,6 @@ std::vector<CsvRow> read_csv_file(const fs::path& path) {
     if (line.empty()) continue;
     if (!header_skipped) {
       header_skipped = true;
-      // Only §6.4 bench CSVs; other CSVs in the folder (e.g. demo_*.csv) are not ours.
       if (line.rfind("workload,target,size,", 0) != 0) return rows;
       continue;
     }
@@ -100,7 +99,7 @@ std::vector<CsvRow> read_csv_file(const fs::path& path) {
   return rows;
 }
 
-}  // namespace
+}
 
 int run_benchmarks(const Config& cfg, const BenchmarkOptions& opts) {
   const auto workloads = select_workloads(opts.workload_name);
@@ -114,7 +113,7 @@ int run_benchmarks(const Config& cfg, const BenchmarkOptions& opts) {
   const bool has_gpu = cuda_is_available();
 
   if (want_gpu && has_gpu) {
-    init_cuda_context();  // §6.3: create CUDA context before any measurement
+    init_cuda_context();
   } else if (want_gpu && !has_gpu) {
     std::cout << "[QUANTA] CUDA GPU not available; skipping GPU target.\n";
   }
@@ -149,7 +148,6 @@ int run_benchmarks(const Config& cfg, const BenchmarkOptions& opts) {
       std::cerr << "Failed to open CSV output: " << out_file << "\n";
       return 1;
     }
-    // §6.4 CSV schema
     csv << "workload,target,size,unit,threads,iter,h2d_ms,kernel_ms,d2h_ms,total_ms,host,gpu_name,commit\n";
 
     const auto sweep = wl->default_sweep();
@@ -159,7 +157,6 @@ int run_benchmarks(const Config& cfg, const BenchmarkOptions& opts) {
 
       WorkloadOutput cpu_out, gpu_out;
 
-      // §6.3: Verify CPU and GPU outputs match before recording timings
       if (run_cpu) {
         wl->run_cpu(input, cpu_out, threads);
       }
@@ -225,7 +222,6 @@ int run_fit_command(const std::string& in_dir, const std::string& out_json) {
     return 1;
   }
 
-  // Group by (workload, target, size) -> vector<total_ms>
   std::map<std::pair<std::string, std::string>, std::map<size_t, std::vector<double>>> grouped;
   for (const auto& entry : fs::directory_iterator(dir)) {
     if (entry.path().extension() != ".csv") continue;
@@ -296,7 +292,6 @@ int run_verify_command(const Config& cfg, const std::string& fits_json,
   int correct_picks = 0;
 
   for (const auto& wl : workloads) {
-    // Held-out sizes midway between powers of two
     std::vector<size_t> held_out;
     if (wl->name() == "blur") {
       held_out = {48000, 196608, 786432, 3145728};
@@ -314,11 +309,11 @@ int run_verify_command(const Config& cfg, const std::string& fits_json,
       const auto decision = sched.decide(wl->name(), n, available);
 
       WorkloadOutput out_cpu, out_gpu;
-      wl->run_cpu(in, out_cpu, threads);  // warmup
+      wl->run_cpu(in, out_cpu, threads);
       const double cpu_ms = wl->run_cpu(in, out_cpu, threads).total_ms;
       double gpu_ms = 1e9;
       if (has_gpu) {
-        wl->run_gpu(in, out_gpu);  // warmup
+        wl->run_gpu(in, out_gpu);
         gpu_ms = wl->run_gpu(in, out_gpu).total_ms;
       }
 
@@ -342,4 +337,4 @@ int run_verify_command(const Config& cfg, const std::string& fits_json,
   return 0;
 }
 
-}  // namespace quanta
+}

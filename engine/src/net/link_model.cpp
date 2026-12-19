@@ -21,7 +21,6 @@ double LinkModel::rtt_percentile_ms(double p) const {
 
 void LinkModel::add_transfer(size_t bytes, double transfer_ms) {
   if (bytes == 0 || !(transfer_ms > 0.0)) return;
-  // Clamp to 0.1 MB/s .. 10 GB/s: one odd sample must not make the link look free or dead.
   const double sample = std::clamp(static_cast<double>(bytes) / transfer_ms, 100.0, 1e7);
   bw_ = bw_measured_ ? (1.0 - cfg_.ema_alpha) * bw_ + cfg_.ema_alpha * sample : sample;
   bw_measured_ = true;
@@ -38,4 +37,4 @@ void LinkModel::reset() {
   bw_measured_ = false;
 }
 
-}  // namespace quanta
+}

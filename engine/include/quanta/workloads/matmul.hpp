@@ -8,7 +8,7 @@ namespace quanta {
 
 struct MatmulInput : public WorkloadInput {
   int batch = 0;
-  int dim = 16;  // 16x16 matrices -> 256 elements per matrix
+  int dim = 16;
   std::vector<float> a;
   std::vector<float> b;
 };
@@ -34,4 +34,4 @@ class MatmulWorkload : public Workload {
   bool outputs_match(const WorkloadOutput& a, const WorkloadOutput& b) const override;
 };
 
-}  // namespace quanta
+}

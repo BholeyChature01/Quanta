@@ -15,7 +15,6 @@ WorkloadResult run_blur_cuda(const WorkloadInput& input, WorkloadOutput& output)
 
 namespace {
 
-// 5x5 Gaussian kernel weights: outer product of [1, 4, 6, 4, 1], sum = 256.
 constexpr int kGauss5x5[5][5] = {
     {1, 4, 6, 4, 1},
     {4, 16, 24, 16, 4},
@@ -34,8 +33,6 @@ class BlurWorkload final : public Workload {
   }
 
   WorkloadInput make_input(size_t size_param) const override {
-    // size_param is target pixel count; pick 16:9 or 4:3 dimensions matching it.
-    // Standard sweep uses explicit resolutions or powers of two.
     int w = 160;
     int h = 120;
     if (size_param <= 19200) {
@@ -45,7 +42,6 @@ class BlurWorkload final : public Workload {
       w = 3840;
       h = 2160;
     } else {
-      // Choose 4:3-ish dimensions whose product is close to size_param, aligned to 16
       const double aspect = 4.0 / 3.0;
       w = static_cast<int>(std::round(std::sqrt(static_cast<double>(size_param) * aspect)));
       w = std::max(16, (w / 16) * 16);
@@ -65,18 +61,17 @@ class BlurWorkload final : public Workload {
   }
 
   std::vector<size_t> default_sweep() const override {
-    // Powers-of-two pixel counts from 160x120 (~19k) to 3840x2160 (~8.3M)
     return {
-        19200,    // ~160x120
-        32768,    // 2^15
-        65536,    // 2^16
-        131072,   // 2^17
-        262144,   // 2^18
-        524288,   // 2^19
-        1048576,  // 2^20
-        2097152,  // 2^21
-        4194304,  // 2^22
-        8294400,  // 3840x2160
+        19200,
+        32768,
+        65536,
+        131072,
+        262144,
+        524288,
+        1048576,
+        2097152,
+        4194304,
+        8294400,
     };
   }
 
@@ -134,8 +129,8 @@ class BlurWorkload final : public Workload {
   }
 };
 
-}  // namespace
+}
 
 std::unique_ptr<Workload> make_blur_workload() { return std::make_unique<BlurWorkload>(); }
 
-}  // namespace quanta
+}

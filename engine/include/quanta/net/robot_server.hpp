@@ -20,13 +20,10 @@
 namespace ix {
 class WebSocket;
 class WebSocketServer;
-}  // namespace ix
+}
 
 namespace quanta {
 
-/// Robot link endpoint (`live --robot-port`): a WebSocket server that accepts one robot, runs its
-/// RobotBrain on a service thread, PINGs every 25 ms and sends everything through the fault
-/// injector (NetFault). Robots on the LAN connect to ws://<laptop>:<port>/.
 class RobotServer {
  public:
   using LogFn = std::function<void(const std::string&)>;
@@ -40,7 +37,6 @@ class RobotServer {
   bool start(std::string& err);
   void stop();
   void set_fault(const NetFault& f);
-  /// Robot placement policy (Phase 4 baselines); thread-safe, applies from the next frame.
   void set_policy(RobotPolicy p) { brain_.set_policy(p); }
   RobotSnapshot snapshot();
 
@@ -65,7 +61,7 @@ class RobotServer {
   void service_loop();
   void delay_loop();
   void handle(Event& e);
-  void send(std::vector<uint8_t> bytes);  // through the fault injector
+  void send(std::vector<uint8_t> bytes);
   void refuse(const Event& e, const std::string& why);
   void publish();
 
@@ -74,9 +70,9 @@ class RobotServer {
   const std::string host_, token_;
   LogFn log_;
   std::unique_ptr<ix::WebSocketServer> server_;
-  RobotBrain brain_;  // service thread only
+  RobotBrain brain_;
 
-  std::mutex mu_;  // events_, active_, fault_, stop_
+  std::mutex mu_;
   std::condition_variable cv_;
   std::deque<Event> events_;
   std::string active_conn_, active_peer_;
@@ -86,7 +82,7 @@ class RobotServer {
   bool started_ = false;
   std::atomic<uint64_t> dropped_in_{0}, frames_replaced_{0}, decode_errors_{0}, refused_{0};
 
-  std::mutex out_mu_;  // out_, last_release_
+  std::mutex out_mu_;
   std::condition_variable out_cv_;
   std::deque<Outgoing> out_;
   uint64_t last_release_us_ = 0;
@@ -102,4 +98,4 @@ class RobotServer {
   std::thread service_, delay_;
 };
 
-}  // namespace quanta
+}

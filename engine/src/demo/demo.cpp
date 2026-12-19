@@ -44,7 +44,6 @@ int run_demo(const Config& cfg, const DemoOptions& opts) {
     std::cerr << "[ERROR] cannot write " << out_path << "\n";
     return 1;
   }
-  // Optional event stream (same events as `live`): "-" = stdout.
   std::ofstream events_file;
   std::ostream* events_out = nullptr;
   if (opts.events_path == "-") {
@@ -58,7 +57,7 @@ int run_demo(const Config& cfg, const DemoOptions& opts) {
     events_out = &events_file;
   }
 
-  GpuLoadMonitor gpu_monitor;  // NVML; load stays unknown (< 0) without a GPU
+  GpuLoadMonitor gpu_monitor;
   TelemetryAggregator telemetry;
   DemoSession session(cfg, model, opts.policy, has_gpu, gpu_monitor,
                       events_out ? &telemetry : nullptr, opts.probe_every_frames,
@@ -102,7 +101,7 @@ int run_demo(const Config& cfg, const DemoOptions& opts) {
   }
   const bool hog_was_on = session.hog();
   session.finish();
-  telemetry_thread.reset();  // final tick done before the summary
+  telemetry_thread.reset();
   const DemoSummary sum = session.summary();
   if (emitter) {
     if (hog_was_on) emitter->mode_changed("hog", false, "demo ended");
@@ -125,7 +124,6 @@ int run_demo(const Config& cfg, const DemoOptions& opts) {
     std::cerr << "[ERROR] failed writing " << out_path << "\n";
     return 1;
   }
-  // With events on stdout, the human summary goes to stderr so stdout stays JSON lines only.
   std::ostream& log = opts.events_path == "-" ? std::cerr : std::cout;
   log << "[DEMO] policy=" << opts.policy << " tasks=" << sum.tasks << " misses=" << sum.misses
       << " fallbacks=" << sum.fallbacks << " errors=" << sum.errors
@@ -134,4 +132,4 @@ int run_demo(const Config& cfg, const DemoOptions& opts) {
   return sum.errors == 0 ? 0 : 1;
 }
 
-}  // namespace quanta
+}

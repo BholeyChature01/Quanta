@@ -1,6 +1,3 @@
-// "follow" task on the laptop: colour-blob detection over an RGB888 frame from the robot.
-// Same match rule as the robot library (quanta/follow.h), integer sums, so CPU, GPU and robot
-// results are identical.
 #include <omp.h>
 
 #include <algorithm>
@@ -28,7 +25,6 @@ class FollowWorkload final : public Workload {
   }
 
   WorkloadInput make_input(size_t size_param) const override {
-    // 4:3 frame of ~size_param pixels (12288 -> 128x96, the simulated robot's camera).
     int w = static_cast<int>(std::round(std::sqrt(static_cast<double>(size_param) * 4.0 / 3.0)));
     w = std::max(16, (w / 16) * 16);
     const int h = std::max(12, static_cast<int>(std::round(static_cast<double>(size_param) / w)));
@@ -41,12 +37,12 @@ class FollowWorkload final : public Workload {
       for (int x = 0; x < w; ++x) {
         uint8_t* p = &in.image[(static_cast<size_t>(y) * w + x) * 3];
         const bool disc = (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
-        const bool speck = (x * 31 + y * 17) % 997 == 0;  // scattered matches far from the disc
+        const bool speck = (x * 31 + y * 17) % 997 == 0;
         if (disc || speck) {
           p[0] = static_cast<uint8_t>(225 + ((x ^ y) & 7));
           p[1] = static_cast<uint8_t>(20 + (x & 15));
           p[2] = static_cast<uint8_t>(25 + (y & 15));
-        } else {  // red channel <= 127 never matches the default target (220 +- 60)
+        } else {
           p[0] = static_cast<uint8_t>((x * 3 + y * 5) & 0x7F);
           p[1] = static_cast<uint8_t>(100 + ((x ^ y) & 63));
           p[2] = static_cast<uint8_t>((x * y) & 0xFF);
@@ -105,8 +101,8 @@ class FollowWorkload final : public Workload {
   }
 };
 
-}  // namespace
+}
 
 std::unique_ptr<Workload> make_follow_workload() { return std::make_unique<FollowWorkload>(); }
 
-}  // namespace quanta
+}

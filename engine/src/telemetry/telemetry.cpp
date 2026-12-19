@@ -59,4 +59,4 @@ std::vector<GroupStats> summarise(const std::vector<TaskSample>& window) {
   return out;
 }
 
-}  // namespace quanta
+}

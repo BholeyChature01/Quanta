@@ -23,7 +23,6 @@
 namespace quanta {
 namespace {
 
-// Unknown values (< 0 by convention in the monitors) become null.
 void num_or_null(JsonWriter& w, const char* key, double v) {
   w.key(key);
   if (v < 0.0) w.null();
@@ -44,7 +43,7 @@ double thread_cpu_ms_now() {
     return static_cast<double>((static_cast<unsigned long long>(f.dwHighDateTime) << 32) |
                                f.dwLowDateTime);
   };
-  return (v(k) + v(u)) / 1e4;  // 100 ns units
+  return (v(k) + v(u)) / 1e4;
 #else
   timespec ts{};
   if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) != 0) return -1.0;
@@ -52,7 +51,7 @@ double thread_cpu_ms_now() {
 #endif
 }
 
-}  // namespace
+}
 
 double process_cpu_ms() {
 #ifdef _WIN32
@@ -114,7 +113,7 @@ void EventEmitter::hello(const std::vector<WorkloadInfo>& workloads, bool has_gp
   w.key("workloads").begin_array();
   for (const WorkloadInfo& wl : workloads) {
     w.begin_object().key("name").value(wl.name).key("unit").value(wl.unit);
-    num_or_null(w, "size", wl.size > 0 ? static_cast<double>(wl.size) : -1.0);  // 0 = not built yet
+    num_or_null(w, "size", wl.size > 0 ? static_cast<double>(wl.size) : -1.0);
     w.end_object();
   }
   w.end_array().end_object();
@@ -281,7 +280,7 @@ void TelemetryThread::run() {
     lock.lock();
     next += period;
     const auto now = std::chrono::steady_clock::now();
-    if (next < now) next = now + period;  // fell behind: skip, never burst
+    if (next < now) next = now + period;
   }
   thread_cpu_ms_ = thread_cpu_ms_now();
 }
@@ -298,7 +297,7 @@ void str_or_null(JsonWriter& w, const char* key, const std::string& v) {
   if (v.empty()) w.null();
   else w.value(v);
 }
-}  // namespace
+}
 
 void EventEmitter::robot_stats(const RobotSnapshot& s) {
   JsonWriter w = start("robot_stats", t_ms());
@@ -315,10 +314,10 @@ void EventEmitter::robot_stats(const RobotSnapshot& s) {
   w.key("obstacle");
   if (st) w.value(s.status.obstacle != 0);
   else w.null();
-  w.key("robot_placement");  // what the robot follows now
+  w.key("robot_placement");
   if (st) w.value(wire_target_name(s.status.placement));
   else w.null();
-  w.key("placement");  // what the engine decided
+  w.key("placement");
   if (s.connected) w.value(wire_target_name(s.placement));
   else w.null();
   num_or_null(w, "local_ms", s.connected ? s.status.local_ms : -1.0);
@@ -387,4 +386,4 @@ void EventEmitter::robot_log(const std::string& message) {
   write(w.str());
 }
 
-}  // namespace quanta
+}

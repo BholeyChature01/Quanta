@@ -1,4 +1,3 @@
-// "follow" on the GPU: one pass over the RGB888 frame, warp-reduced integer sums.
 #include <cuda_runtime.h>
 
 #include <chrono>
@@ -24,7 +23,6 @@ __global__ void follow_kernel(const uint8_t* __restrict__ rgb, int w, int h, int
   for (size_t i = blockIdx.x * static_cast<size_t>(blockDim.x) + threadIdx.x; i < n;
        i += static_cast<size_t>(gridDim.x) * blockDim.x) {
     const uint8_t* p = rgb + 3 * i;
-    // Same rule as quanta::color_match (robot library).
     if (abs(p[0] - tr) <= tol && abs(p[1] - tg) <= tol && abs(p[2] - tb) <= tol) {
       const int y = static_cast<int>(i / w);
       ++c;
@@ -42,7 +40,7 @@ __global__ void follow_kernel(const uint8_t* __restrict__ rgb, int w, int h, int
   }
 }
 
-}  // namespace
+}
 
 struct FollowScratch {
   cuda::CudaStream stream;
@@ -93,4 +91,4 @@ WorkloadResult run_follow_cuda(const WorkloadInput& input, WorkloadOutput& outpu
                         cuda::CudaEvent::elapsed_ms(s.ev_kern, s.ev_d2h), total_ms, true};
 }
 
-}  // namespace quanta
+}

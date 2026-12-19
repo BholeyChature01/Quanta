@@ -45,7 +45,7 @@ void LiveController::frame_loop(std::shared_ptr<DemoSession> session, double sec
     if (frame_cv_.wait_until(lock, t0 + period * frame, [this] { return stop_frames_; })) return;
     if (seconds > 0.0 &&
         std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() >= seconds) {
-      timed_out_ = true;  // the next tick finishes the demo (cannot join this thread from here)
+      timed_out_ = true;
       return;
     }
     lock.unlock();
@@ -67,7 +67,7 @@ void LiveController::stop_locked(const std::string& reason) {
   emitter_.mode_changed("demo", false, reason);
   emitter_.demo_summary(session_->policy(), session_->summary());
   session_.reset();
-  telemetry_.swap();  // drop samples of the finished demo
+  telemetry_.swap();
   emit_state_locked();
 }
 
@@ -115,7 +115,6 @@ void LiveController::tick(const GpuStats& gpu, double cpu_util) {
     if (session) window = telemetry_.swap();
     state_due = ++ticks_ % (cfg_.telemetry_hz > 0 ? cfg_.telemetry_hz : 15) == 0;
   }
-  // Formatting and writing happen outside mu_: a slow stdout reader must not block commands.
   emitter_.tick(session.get(), summarise(window), window_ms, gpu, cpu_util);
   if (state_due) {
     std::lock_guard<std::mutex> lock(mu_);
@@ -159,7 +158,7 @@ int run_live(const Config& cfg, const std::string& fits_path, std::istream& in,
       }
     });
     std::string line;
-    while (std::getline(in, line)) {  // EOF = Node went away: shut down
+    while (std::getline(in, line)) {
       if (!line.empty() && line.back() == '\r') line.pop_back();
       if (line.find_first_not_of(" \t") == std::string::npos) continue;
       Command c;
@@ -191,9 +190,9 @@ int run_live(const Config& cfg, const std::string& fits_path, std::istream& in,
       }
       ctl.handle(c);
     }
-  }  // telemetry stopped before the controller shuts the demo down
+  }
   if (robots) robots->stop();
-  return 0;  // ~LiveController stops a running demo and emits its summary
+  return 0;
 }
 
-}  // namespace quanta
+}

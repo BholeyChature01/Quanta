@@ -16,7 +16,6 @@ WorkloadResult run_voxel_cuda(const WorkloadInput& input, WorkloadOutput& output
 namespace {
 
 inline uint64_t pack_voxel_key(int32_t ix, int32_t iy, int32_t iz) {
-  // Bias by 2^20 so coordinates in [-1M, 1M) pack cleanly into 21 bits each (63 bits total).
   constexpr uint64_t kBias = 1ULL << 20;
   constexpr uint64_t kMask = (1ULL << 21) - 1ULL;
   const uint64_t ux = (static_cast<uint64_t>(static_cast<int64_t>(ix)) + kBias) & kMask;
@@ -30,8 +29,6 @@ struct KeyIndex {
   uint32_t idx;
 };
 
-// Stable parallel LSD radix sort of `a` by key(e): O(n) and multi-threaded (§6.2), keeps the
-// ascending-key output order the GPU path produces. Digits that never vary are skipped.
 template <class T, class KeyFn>
 void radix_sort_parallel(std::vector<T>& a, std::vector<T>& tmp, int threads, KeyFn key) {
   const int64_t n = static_cast<int64_t>(a.size());
@@ -60,7 +57,6 @@ void radix_sort_parallel(std::vector<T>& a, std::vector<T>& tmp, int threads, Ke
 #pragma omp barrier
 #pragma omp single
       {
-        // Bucket-major, thread-minor offsets keep the pass stable.
         size_t sum = 0;
         for (size_t b = 0; b < kBuckets; ++b) {
           for (int tt = 0; tt < nt; ++tt) {
@@ -77,8 +73,6 @@ void radix_sort_parallel(std::vector<T>& a, std::vector<T>& tmp, int threads, Ke
   }
 }
 
-// Averages each run of equal keys in sorted `s` into one centroid per voxel, in key order, into
-// per-thread parts (chunk edges moved to key boundaries). Returns the number of parts used.
 template <class T, class KeyFn, class IdxFn>
 int segmented_reduce(const std::vector<T>& s, const Point3f* pts, KeyFn key, IdxFn idx,
                      int threads, std::vector<std::vector<Point3f>>& parts) {
@@ -134,7 +128,6 @@ class VoxelWorkload final : public Workload {
     WorkloadInput in;
     in.voxel_size = 0.05f;
     in.points.resize(size_param);
-    // Deterministic pseudo-random point cloud in a 4m x 4m x 2m box
     uint32_t state = 0x12345678u;
     auto next_f = [&state]() -> float {
       state ^= state << 13;
@@ -153,7 +146,6 @@ class VoxelWorkload final : public Workload {
   }
 
   std::vector<size_t> default_sweep() const override {
-    // Powers of two from 1k to 2M points (§6.5)
     return {
         1024,
         2048,
@@ -184,15 +176,12 @@ class VoxelWorkload final : public Workload {
     const auto t0 = std::chrono::steady_clock::now();
 
     const int threads = std::max(1, num_threads);
-    // Reused per calling thread (the GPU path reuses its buffers too). Grow-only. Bound to plain
-    // references: inside OpenMP regions a thread_local name would resolve to each worker's own copy.
     thread_local std::vector<uint64_t> tls_keys, tls_tmp;
     thread_local std::vector<KeyIndex> tls_wide, tls_wide_tmp;
     thread_local std::vector<std::vector<Point3f>> tls_parts;
     std::vector<uint64_t>& keys = tls_keys;
     std::vector<std::vector<Point3f>>& parts = tls_parts;
     keys.resize(n);
-    // Pass 1: packed keys + bounding box of the occupied cells (manual min/max: MSVC OpenMP 2.0).
     constexpr uint64_t kComp = (1ULL << 21) - 1ULL;
     uint64_t lo[3] = {kComp, kComp, kComp}, hi[3] = {0, 0, 0};
 #pragma omp parallel num_threads(threads)
@@ -218,8 +207,6 @@ class VoxelWorkload final : public Workload {
         hi[d] = std::max(hi[d], thi[d]);
       }
     }
-    // Pass 2: compact cell index over the bounding box. Same lexicographic (x, y, z) order as the
-    // packed key, but only ~log2(cells) bits vary, so the radix sort needs far fewer passes.
     const uint64_t nx = hi[0] - lo[0] + 1, ny = hi[1] - lo[1] + 1, nz = hi[2] - lo[2] + 1;
     auto cell = [=](uint64_t key) {
       return ((key >> 42) - lo[0]) * ny * nz + (((key >> 21) & kComp) - lo[1]) * nz +
@@ -229,10 +216,7 @@ class VoxelWorkload final : public Workload {
     while ((uint64_t{1} << idx_bits) < n) ++idx_bits;
     const int64_t sn = static_cast<int64_t>(n);
     int used_threads = 1;
-    // nx*ny*nz <= 2^63 (21 bits per axis), so the product cannot overflow.
     if (((nx * ny * nz - 1) >> (64 - idx_bits)) == 0) {
-      // Usual case: cell and point index packed in one u64 (8 B, vs 16 B for KeyIndex). Halves
-      // sort memory traffic: 1M points 11.6 -> 7.2 ms once the arrays no longer fit in L3.
       const int ib = idx_bits;
       const uint64_t imask = (uint64_t{1} << ib) - 1ULL;
 #pragma omp parallel for num_threads(threads) schedule(static)
@@ -242,7 +226,6 @@ class VoxelWorkload final : public Workload {
       used_threads = segmented_reduce(keys, pts, key_of,
                                       [imask](uint64_t v) { return v & imask; }, threads, parts);
     } else {
-      // Very wide, sparse clouds: the cell index needs more bits than the packed form leaves.
       std::vector<KeyIndex>& wide = tls_wide;
       wide.resize(n);
 #pragma omp parallel for num_threads(threads) schedule(static)
@@ -276,8 +259,6 @@ class VoxelWorkload final : public Workload {
   }
 
   bool outputs_match(const WorkloadOutput& a, const WorkloadOutput& b) const override {
-    // Both impls emit centroids in ascending voxel-key order, so compare in place.
-    // (A tolerance-based sort is not a strict weak ordering and mis-pairs dense clouds.)
     if (a.points.size() != b.points.size()) return false;
     for (size_t i = 0; i < a.points.size(); ++i) {
       const Point3f& p = a.points[i];
@@ -291,8 +272,8 @@ class VoxelWorkload final : public Workload {
   }
 };
 
-}  // namespace
+}
 
 std::unique_ptr<Workload> make_voxel_workload() { return std::make_unique<VoxelWorkload>(); }
 
-}  // namespace quanta
+}

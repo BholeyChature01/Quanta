@@ -6,7 +6,6 @@ namespace quanta {
 namespace proto {
 namespace {
 
-// --- little-endian writer / bounds-checked reader ---
 struct W {
   std::vector<uint8_t> b;
   void u8(uint8_t v) { b.push_back(v); }
@@ -91,7 +90,7 @@ W header(MsgType t, uint32_t seq, uint64_t t_us) {
   w.u16(static_cast<uint16_t>(t));
   w.u32(seq);
   w.u64(t_us);
-  w.u32(0);  // payload_len, patched by finish()
+  w.u32(0);
   return w;
 }
 
@@ -124,11 +123,11 @@ RobotStatus get_status(R& r) {
   return s;
 }
 
-}  // namespace
+}
 
 std::vector<uint8_t> encode_hello(const HelloMsg& m, uint32_t seq, uint64_t t_us) {
   W w = header(MsgType::Hello, seq, t_us);
-  w.u8(0);  // 0 = robot hello, 1 = engine reply
+  w.u8(0);
   w.str(m.name, 32);
   w.str(m.token, 64);
   w.u16(m.watchdog_ms);
@@ -288,7 +287,7 @@ bool decode(const uint8_t* data, size_t size, Decoded& out) {
       c.probe = (flags & 2) != 0;
       c.computed_on = r.u8();
       if (c.computed_on > kTargetGpu || c.linear != c.linear || c.angular != c.angular)
-        return false;  // NaN velocities are never valid
+        return false;
       break;
     }
     case MsgType::Placement: {
@@ -313,5 +312,5 @@ bool decode(const uint8_t* data, size_t size, Decoded& out) {
   return r.ok && r.i == size;
 }
 
-}  // namespace proto
-}  // namespace quanta
+}
+}

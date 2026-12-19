@@ -16,7 +16,6 @@ __global__ void batched_matmul_tiled_kernel(const float* __restrict__ A,
                                             const float* __restrict__ B,
                                             float* __restrict__ C,
                                             int M, int K, int N, int batch_count) {
-  // Batches stride over gridDim.z, which is capped at 65535 (16M elements = 65536 batches).
   for (int b = blockIdx.z; b < batch_count; b += gridDim.z) {
     __shared__ float sA[kTile][kTile];
     __shared__ float sB[kTile][kTile];
@@ -50,9 +49,8 @@ __global__ void batched_matmul_tiled_kernel(const float* __restrict__ A,
   }
 }
 
-}  // namespace
+}
 
-// Per-thread buffers, stream and events reused across calls (see blur_cuda.cu). Grow-only.
 struct MatmulScratch {
   cuda::CudaStream stream;
   cuda::CudaEvent ev_start, ev_h2d, ev_kern, ev_d2h;
@@ -107,10 +105,9 @@ WorkloadResult run_matmul_cuda(const WorkloadInput& input, WorkloadOutput& outpu
   const double h2d_ms = cuda::CudaEvent::elapsed_ms(s.ev_start, s.ev_h2d);
   const double kernel_ms = cuda::CudaEvent::elapsed_ms(s.ev_h2d, s.ev_kern);
   const double d2h_ms = cuda::CudaEvent::elapsed_ms(s.ev_kern, s.ev_d2h);
-  // total = synchronised wall time of the whole call (staging copies included): what a task costs.
   const double total_ms =
       std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
   return WorkloadResult{h2d_ms, kernel_ms, d2h_ms, total_ms, true};
 }
 
-}  // namespace quanta
+}

@@ -8,7 +8,6 @@
 using namespace quanta::proto;
 
 void test_protocol() {
-  // Header layout is fixed by protocol/PROTOCOL.md: 24 bytes, little-endian, magic QNTA.
   RobotStatus st;
   st.mode = 1;
   st.obstacle = 1;
@@ -29,8 +28,8 @@ void test_protocol() {
     const auto b = encode_hello(h, 5, 1234567890123ull);
     CHECK(b.size() >= kHeaderSize);
     CHECK(b[0] == 'Q' && b[1] == 'N' && b[2] == 'T' && b[3] == 'A');
-    CHECK(b[4] == 1 && b[5] == 0);                       // version 1, LE
-    CHECK(b[6] == static_cast<uint8_t>(MsgType::Hello));  // type LE
+    CHECK(b[4] == 1 && b[5] == 0);
+    CHECK(b[6] == static_cast<uint8_t>(MsgType::Hello));
     Decoded d;
     CHECK(decode(b.data(), b.size(), d));
     CHECK(d.header.type == MsgType::Hello && d.header.seq == 5);
@@ -68,7 +67,6 @@ void test_protocol() {
     CHECK(d.frame.status.last_offload_seq == 77 && d.frame.status.placement == 2);
     CHECK_NEAR(d.frame.status.last_offload_ms, 33.25f, 1e-6f);
     CHECK(d.pixels_size == px.size() && d.pixels[0] == 7);
-    // RGB888 size must match width*height*3.
     auto bad = encode_frame(f, px.data(), px.size() - 3, 1, 1);
     CHECK(!decode(bad.data(), bad.size(), d));
   }
@@ -114,27 +112,25 @@ void test_protocol() {
     CHECK(decode(bye.data(), bye.size(), d) && d.header.type == MsgType::Bye);
     CHECK(d.bye_reason == "second robot refused");
   }
-  // Malformed input is rejected, never read out of bounds.
   {
     const auto b = encode_simple(MsgType::Ping, 1, 1);
     Decoded d;
-    CHECK(!decode(b.data(), 10, d));                     // truncated header
+    CHECK(!decode(b.data(), 10, d));
     auto m = b;
     m[0] = 'X';
-    CHECK(!decode(m.data(), m.size(), d));               // bad magic
+    CHECK(!decode(m.data(), m.size(), d));
     m = b;
     m[4] = 2;
-    CHECK(!decode(m.data(), m.size(), d));               // unknown version
+    CHECK(!decode(m.data(), m.size(), d));
     m = b;
     m[20] = 5;
-    CHECK(!decode(m.data(), m.size(), d));               // payload_len disagrees
+    CHECK(!decode(m.data(), m.size(), d));
     m = b;
     m[6] = 99;
-    CHECK(!decode(m.data(), m.size(), d));               // unknown type
+    CHECK(!decode(m.data(), m.size(), d));
     const auto c = encode_command(CommandMsg{}, 1, 1);
-    CHECK(!decode(c.data(), c.size() - 1, d));           // truncated payload
+    CHECK(!decode(c.data(), c.size() - 1, d));
   }
-  // codec_fuzz: random bytes and random corruptions of valid messages never crash.
   {
     std::mt19937 rng(42);
     std::vector<uint8_t> px(16 * 16 * 3, 1);

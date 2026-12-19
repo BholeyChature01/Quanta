@@ -18,10 +18,9 @@
 namespace quanta {
 namespace {
 
-// Cumulative idle and total CPU time since boot, in platform units.
 bool read_times(uint64_t& idle, uint64_t& total) {
 #ifdef _WIN32
-  FILETIME i, k, u;  // kernel time includes idle time
+  FILETIME i, k, u;
   if (!GetSystemTimes(&i, &k, &u)) return false;
   auto v = [](const FILETIME& f) {
     return (static_cast<uint64_t>(f.dwHighDateTime) << 32) | f.dwLowDateTime;
@@ -42,7 +41,7 @@ bool read_times(uint64_t& idle, uint64_t& total) {
 #endif
 }
 
-}  // namespace
+}
 
 CpuMonitor::CpuMonitor(std::chrono::milliseconds period) : period_(period) {
   thread_ = std::thread([this] { run(); });
@@ -59,7 +58,7 @@ CpuMonitor::~CpuMonitor() {
 
 void CpuMonitor::run() {
   uint64_t idle0 = 0, total0 = 0;
-  if (!read_times(idle0, total0)) return;  // stays unknown
+  if (!read_times(idle0, total0)) return;
   std::unique_lock<std::mutex> lock(mu_);
   while (!cv_.wait_for(lock, period_, [this] { return stop_; })) {
     uint64_t idle1 = 0, total1 = 0;
@@ -71,4 +70,4 @@ void CpuMonitor::run() {
   }
 }
 
-}  // namespace quanta
+}

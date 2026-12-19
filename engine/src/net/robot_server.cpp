@@ -16,12 +16,11 @@ uint64_t now_us() {
                                    .count());
 }
 
-// 25 ms: the rtt_window (100 samples) spans 2.5 s, so a delay that ended is forgotten fast.
 constexpr uint64_t kPingEveryUs = 25000;
 constexpr uint64_t kPublishEveryUs = 100000;
 constexpr size_t kMaxQueuedEvents = 256;
 
-}  // namespace
+}
 
 RobotServer::RobotServer(const Config& cfg, const sched::CostModel& fits, bool has_gpu,
                          std::function<double()> gpu_load, int port, const std::string& host,
@@ -31,9 +30,6 @@ RobotServer::RobotServer(const Config& cfg, const sched::CostModel& fits, bool h
       host_(host),
       token_(token),
       log_(std::move(log)),
-      // shortcut: 2 OpenMP threads for the robot's small frames, so an idle robot link does not
-      // keep a full spin-waiting OpenMP team busy; the online scale absorbs the difference from
-      // the 14-thread bench fit.
       brain_(cfg, fits, has_gpu, std::move(gpu_load), std::min(2, cfg.effective_omp_threads())) {
   snap_.enabled = true;
   snap_.port = port;
@@ -99,7 +95,7 @@ void RobotServer::set_fault(const NetFault& f) {
 RobotSnapshot RobotServer::snapshot() {
   std::lock_guard<std::mutex> lk(snap_mu_);
   RobotSnapshot s = snap_;
-  s.policy = brain_.policy();  // atomic: current even before a robot connects
+  s.policy = brain_.policy();
   return s;
 }
 
@@ -113,9 +109,8 @@ void RobotServer::on_message(std::weak_ptr<ix::WebSocket> ws, const std::string&
   e.peer = peer;
   e.recv_us = now_us();
   if (!close) {
-    if (!binary) return;  // the robot protocol is binary only
+    if (!binary) return;
     e.bytes.assign(data.begin(), data.end());
-    // Peek at the type: FRAME (type 2 at offset 6) may replace a stale queued frame.
     e.is_frame = e.bytes.size() >= proto::kHeaderSize && e.bytes[6] == 2 && e.bytes[7] == 0;
   }
   std::lock_guard<std::mutex> lk(mu_);
@@ -125,7 +120,7 @@ void RobotServer::on_message(std::weak_ptr<ix::WebSocket> ws, const std::string&
   }
   if (e.is_frame) {
     for (Event& q : events_)
-      if (q.is_frame && q.conn == e.conn) {  // latest frame wins (send_queue_depth 1)
+      if (q.is_frame && q.conn == e.conn) {
         q = std::move(e);
         ++frames_replaced_;
         cv_.notify_one();
@@ -226,7 +221,7 @@ void RobotServer::handle(Event& e) {
     publish();
     return;
   }
-  if (e.conn != active) return;  // nothing counts before HELLO is accepted
+  if (e.conn != active) return;
   std::vector<std::vector<uint8_t>> out;
   switch (d.header.type) {
     case proto::MsgType::Frame:
@@ -269,7 +264,7 @@ void RobotServer::send(std::vector<uint8_t> bytes) {
   double delay_ms = f.delay_ms;
   if (f.jitter_ms > 0.0) delay_ms += std::uniform_real_distribution<double>(0.0, f.jitter_ms)(rng_);
   uint64_t release = now_us() + static_cast<uint64_t>(delay_ms * 1000.0);
-  if (release < last_release_us_) release = last_release_us_;  // keep order, like TCP
+  if (release < last_release_us_) release = last_release_us_;
   last_release_us_ = release;
   out_.push_back(Outgoing{release, std::move(bytes)});
   out_cv_.notify_one();
@@ -299,7 +294,7 @@ void RobotServer::delay_loop() {
     {
       std::lock_guard<std::mutex> s(mu_);
       ws = active_ws_.lock();
-      cut = fault_.cut;  // cut while in the delay line: lost too
+      cut = fault_.cut;
     }
     if (ws && !cut)
       ws->sendBinary(std::string(o.bytes.begin(), o.bytes.end()));
@@ -335,4 +330,4 @@ void RobotServer::publish() {
   snap_ = s;
 }
 
-}  // namespace quanta
+}

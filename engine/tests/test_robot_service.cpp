@@ -1,5 +1,3 @@
-// Phase 3 engine side: link model, robot brain (placement + follow), and the real WebSocket
-// robot server with library robots connecting over localhost.
 #include <chrono>
 #include <cmath>
 #include <thread>
@@ -7,7 +5,7 @@
 #include "quanta/net/link_model.hpp"
 #include "quanta/net/robot_brain.hpp"
 #include "quanta/net/robot_server.hpp"
-#include "quanta/quanta.h"  // robot library + WsTransport (the robot side)
+#include "quanta/quanta.h"
 #include "test_check.hpp"
 
 using namespace quanta;
@@ -33,7 +31,7 @@ void follow_fits(sched::CostModel& m) {
 
 std::vector<proto::Decoded> decode_all(const std::vector<std::vector<uint8_t>>& msgs,
                                        std::vector<std::vector<uint8_t>>& keep) {
-  keep = msgs;  // Decoded points into these buffers
+  keep = msgs;
   std::vector<proto::Decoded> out;
   for (const auto& m : keep) {
     proto::Decoded d;
@@ -60,27 +58,26 @@ void test_link_model() {
   Config cfg;
   LinkModel link(cfg);
   EXPECT_TRUE(!link.has_rtt());
-  EXPECT_TRUE(std::isinf(link.t_send_ms(1000)));  // laptop unusable until RTT is measured
+  EXPECT_TRUE(std::isinf(link.t_send_ms(1000)));
   for (int i = 1; i <= 100; ++i) link.add_rtt_ms(i);
   EXPECT_NEAR(link.rtt_percentile_ms(95), 95.0, 1e-9);
-  for (int i = 101; i <= 200; ++i) link.add_rtt_ms(i);  // window keeps the last rtt_window
+  for (int i = 101; i <= 200; ++i) link.add_rtt_ms(i);
   EXPECT_NEAR(link.rtt_percentile_ms(50), 150.0, 1e-9);
   EXPECT_NEAR(link.last_rtt_ms(), 200.0, 1e-9);
-  link.add_transfer(36000, 3.6);  // first sample replaces the default
+  link.add_transfer(36000, 3.6);
   EXPECT_NEAR(link.bandwidth_bytes_per_ms(), 10000.0, 1e-6);
   EXPECT_NEAR(link.t_send_ms(36000), 3.6 + 195.0 / 2.0, 1e-6);
-  link.add_transfer(36000, 1.8);  // EMA (ema_alpha 0.2) of 10000 and 20000
+  link.add_transfer(36000, 1.8);
   EXPECT_NEAR(link.bandwidth_bytes_per_ms(), 12000.0, 1e-6);
   link.reset();
   EXPECT_TRUE(!link.has_rtt());
 }
 
-// Baselines: the engine forces the placement; QUANTA's choice is ignored until policy quanta.
 void test_robot_policy() {
   Config cfg;
   sched::CostModel fits;
   follow_fits(fits);
-  RobotBrain brain(cfg, fits, /*has_gpu=*/false, {}, 1);
+  RobotBrain brain(cfg, fits, false, {}, 1);
   proto::HelloMsg h;
   h.name = "bot";
   h.local_ms = 20.0f;
@@ -94,7 +91,7 @@ void test_robot_policy() {
       if (d.header.type == proto::MsgType::Placement) p = d.placement.target;
     return p;
   };
-  for (int i = 0; i < 20; ++i) brain.on_rtt(1.0);  // fast link: QUANTA would pick the laptop
+  for (int i = 0; i < 20; ++i) brain.on_rtt(1.0);
 
   brain.set_policy(RobotPolicy::Local);
   EXPECT_TRUE(placement_of(1) == proto::kTargetRobot);
@@ -103,15 +100,13 @@ void test_robot_policy() {
   brain.fill(snap);
   EXPECT_TRUE(snap.placement == proto::kTargetRobot && snap.policy == RobotPolicy::Local);
 
-  // Offload: laptop at once (no hysteresis wait), and it stays there on a slow link.
   brain.set_policy(RobotPolicy::Offload);
   EXPECT_TRUE(placement_of(10) == proto::kTargetCpu);
-  for (int i = 0; i < 100; ++i) brain.on_rtt(300.0);  // misses the deadline: QUANTA would leave
-  for (uint32_t s = 11; s < 20; ++s) EXPECT_TRUE(placement_of(s) == -1);  // unchanged: cpu
+  for (int i = 0; i < 100; ++i) brain.on_rtt(300.0);
+  for (uint32_t s = 11; s < 20; ++s) EXPECT_TRUE(placement_of(s) == -1);
   brain.fill(snap);
   EXPECT_TRUE(snap.placement == proto::kTargetCpu);
 
-  // Back to QUANTA: the slow link sends it to the robot.
   brain.set_policy(RobotPolicy::Quanta);
   EXPECT_TRUE(placement_of(20) == proto::kTargetRobot);
   EXPECT_TRUE(std::string(robot_policy_name(RobotPolicy::Offload)) == "offload");
@@ -124,7 +119,7 @@ void test_robot_brain() {
   Config cfg;
   sched::CostModel fits;
   follow_fits(fits);
-  RobotBrain brain(cfg, fits, /*has_gpu=*/false, {}, 1);
+  RobotBrain brain(cfg, fits, false, {}, 1);
   proto::HelloMsg h;
   h.name = "bot";
   h.watchdog_ms = 200;
@@ -132,7 +127,6 @@ void test_robot_brain() {
   const proto::HelloReply r = brain.hello(h);
   EXPECT_TRUE(r.accepted);
 
-  // No RTT yet: laptop not usable, robot runs it.
   std::vector<uint8_t> buf;
   const auto right = disc_frame(128, 96, 110, 48, 8);
   std::vector<std::vector<uint8_t>> keep;
@@ -143,14 +137,13 @@ void test_robot_brain() {
       cmd = true;
       EXPECT_TRUE(d.command.seq_of_frame == 1 && d.command.valid);
       EXPECT_TRUE(d.command.valid_for_ms == 200 && d.command.computed_on == proto::kTargetCpu);
-      EXPECT_TRUE(d.command.angular < 0.0f);  // disc on the right: turn right
+      EXPECT_TRUE(d.command.angular < 0.0f);
     }
     if (d.header.type == proto::MsgType::Placement)
       placement_robot = d.placement.target == proto::kTargetRobot;
   }
   EXPECT_TRUE(cmd && placement_robot);
 
-  // Fast link: laptop CPU wins (20 ms onboard vs ~8 ms incl. transfer), after hysteresis.
   for (int i = 0; i < 20; ++i) brain.on_rtt(1.0);
   int to_cpu_at = -1;
   for (uint32_t s = 2; s < 12 && to_cpu_at < 0; ++s) {
@@ -166,7 +159,6 @@ void test_robot_brain() {
   brain.fill(snap);
   EXPECT_TRUE(snap.placement == proto::kTargetCpu && snap.frames == 1 + (to_cpu_at - 1));
 
-  // Link gets slow (RTT 300 ms): laptop misses the deadline -> robot at once (no hysteresis wait).
   for (int i = 0; i < 100; ++i) brain.on_rtt(300.0);
   out = decode_all(brain.on_sensor(proto::RobotStatus{}, 0), keep);
   bool back_to_robot = false;
@@ -175,7 +167,6 @@ void test_robot_brain() {
                      d.placement.target == proto::kTargetRobot;
   EXPECT_TRUE(back_to_robot);
 
-  // Bandwidth comes from the robot's measured offload latency for a frame we processed.
   for (int i = 0; i < 100; ++i) brain.on_rtt(1.0);
   brain.on_frame(frame_msg(buf, right, 40), 0);
   proto::RobotStatus st;
@@ -186,11 +177,9 @@ void test_robot_brain() {
   brain.on_sensor(st, 0);
   EXPECT_TRUE(brain.link().bandwidth_bytes_per_ms() != before);
 
-  // RTT steps up (fault injector +100 ms): the window p50 still holds old 1 ms samples, but the
-  // newest sample matches the frame's latency, so the step is not mistaken for a slow transfer.
   const double bw_fast = brain.link().bandwidth_bytes_per_ms();
   for (int i = 0; i < 10; ++i) brain.on_rtt(101.0);
-  for (uint32_t s = 42; s < 47; ++s) {  // 5 frames: an EMA can't hide a wrong estimate
+  for (uint32_t s = 42; s < 47; ++s) {
     brain.on_frame(frame_msg(buf, right, s), 0);
     st.last_offload_seq = s;
     st.last_offload_ms = 104.0f;
@@ -198,14 +187,12 @@ void test_robot_brain() {
   }
   EXPECT_TRUE(brain.link().bandwidth_bytes_per_ms() > 0.5 * bw_fast);
 
-  // Probe frames are answered with the probe flag set.
   out = decode_all(brain.on_frame(frame_msg(buf, right, 47, true), 0), keep);
   bool probe_reply = false;
   for (const auto& d : out)
     probe_reply |= d.header.type == proto::MsgType::Command && d.command.probe;
   EXPECT_TRUE(probe_reply);
 
-  // Unsupported pixel format: no command, counted.
   proto::FrameMsg jf;
   jf.format = proto::PixelFormat::Jpeg;
   jf.width = 4;
@@ -219,7 +206,6 @@ void test_robot_brain() {
   EXPECT_TRUE(snap.bad_frames == 1);
 }
 
-// Drives a library robot (real WebSocket) for `ms` at 30 fps.
 void run_robot(Robot& r, const std::vector<uint8_t>& img, int ms) {
   const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
   auto next = std::chrono::steady_clock::now();
@@ -248,7 +234,6 @@ void test_robot_server() {
     ca.token = "tok";
     WsTransport ta("ws://127.0.0.1:17879/");
     Robot a(ca, ta, steady_now_us);
-    // Onboard detector that takes 20 ms, like a small board: the laptop CPU should win.
     a.fallback([&](const uint8_t* px, int w, int h) {
       const auto t0 = std::chrono::steady_clock::now();
       const DriveCommand c = follow_command(detect_color(px, w, h, ca.target), w, h, ca.follow);
@@ -264,9 +249,8 @@ void test_robot_server() {
     EXPECT_TRUE(a.stats().commands_applied > 10);
     RobotSnapshot s = server.snapshot();
     EXPECT_TRUE(s.connected && s.name == "a" && s.frames > 5 && s.rtt_samples > 3);
-    EXPECT_TRUE(s.rtt_p95_ms >= 0.0 && s.rtt_p95_ms < 20.0);  // §6.6 on localhost
+    EXPECT_TRUE(s.rtt_p95_ms >= 0.0 && s.rtt_p95_ms < 20.0);
 
-    // second_robot_refused
     RobotConfig cb = ca;
     cb.name = "b";
     WsTransport tb("ws://127.0.0.1:17879/");
@@ -280,7 +264,6 @@ void test_robot_server() {
     EXPECT_TRUE(server.snapshot().refused >= 1);
     EXPECT_TRUE(server.snapshot().name == "a");
 
-    // Cut the link: robot falls back to Local within the watchdog (+ one frame).
     server.set_fault(NetFault{0, 0, 0, true});
     run_robot(a, img, 400);
     EXPECT_TRUE(a.mode() == Mode::Local);
@@ -289,7 +272,6 @@ void test_robot_server() {
     EXPECT_TRUE(a.mode() == Mode::Offload);
     server.stop();
   }
-  // token mismatch refused
   {
     RobotServer server(cfg, fits, false, {}, 17880, "127.0.0.1", "right");
     std::string err;
@@ -307,7 +289,7 @@ void test_robot_server() {
   }
 }
 
-}  // namespace
+}
 
 void run_robot_service_tests() {
   test_link_model();

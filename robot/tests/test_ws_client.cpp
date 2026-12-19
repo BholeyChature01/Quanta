@@ -1,5 +1,3 @@
-// WsClient (the Arduino library's own WebSocket client): framing against a scripted stream, then
-// a real handshake + messages against an IXWebSocket server (same library as the engine).
 #include <ixwebsocket/IXNetSystem.h>
 #include <ixwebsocket/IXWebSocketServer.h>
 
@@ -21,9 +19,8 @@ using namespace quanta;
 
 namespace {
 
-/// Scripted peer: hands the client the server's bytes one at a time, records what it writes.
 struct FakeStream : ByteStream {
-  std::string in;  // server -> client bytes not yet read
+  std::string in;
   std::vector<uint8_t> out;
   bool is_open = false, refuse = false;
   int opens = 0;
@@ -33,7 +30,7 @@ struct FakeStream : ByteStream {
     return is_open;
   }
   bool isOpen() override { return is_open; }
-  int available() override { return in.empty() ? 0 : 1; }  // worst case: one byte per read
+  int available() override { return in.empty() ? 0 : 1; }
   int read(uint8_t* b, size_t n) override {
     if (in.empty() || n == 0) return 0;
     b[0] = static_cast<uint8_t>(in[0]);
@@ -61,7 +58,6 @@ std::string server_frame(uint8_t opcode, const std::vector<uint8_t>& p) {
   return f;
 }
 
-/// Decodes the client's (masked) frames from what it wrote after the handshake request.
 std::vector<std::pair<uint8_t, std::vector<uint8_t>>> client_frames(const std::vector<uint8_t>& w) {
   std::vector<std::pair<uint8_t, std::vector<uint8_t>>> r;
   const std::string s(w.begin(), w.end());
@@ -70,7 +66,7 @@ std::vector<std::pair<uint8_t, std::vector<uint8_t>>> client_frames(const std::v
   i += 4;
   while (i + 6 <= w.size()) {
     const uint8_t op = w[i] & 0x0f;
-    CHECK((w[i + 1] & 0x80) != 0);  // RFC 6455: client frames are masked
+    CHECK((w[i + 1] & 0x80) != 0);
     uint64_t len = w[i + 1] & 0x7f;
     size_t h = 2;
     if (len == 126) {
@@ -103,9 +99,8 @@ void test_framing() {
   CHECK(req.find("Host: 10.0.0.2:7879\r\n") != std::string::npos);
   CHECK(req.find("Upgrade: websocket\r\n") != std::string::npos);
   CHECK(req.find("Sec-WebSocket-Key: ") != std::string::npos);
-  CHECK(!c.send({1, 2, 3}));  // not open yet: refused, never queued for later
+  CHECK(!c.send({1, 2, 3}));
 
-  // Handshake reply, then a binary message, a protocol PING and a WebSocket ping, byte by byte.
   const std::vector<uint8_t> cmd = {9, 8, 7, 6};
   const auto ping = proto::encode_simple(proto::MsgType::Ping, 77, 123456);
   io.in = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
@@ -116,13 +111,12 @@ void test_framing() {
   std::vector<uint8_t> m;
   t = 2000000;
   CHECK(c.receive(m) && m == cmd);
-  CHECK(c.last_receive_us() == 1000000);  // stamped when it arrived, not when it was read
-  // The PING was answered here and also queued: the Robot counts it as engine liveness.
+  CHECK(c.last_receive_us() == 1000000);
   CHECK(c.answers_pings());
   CHECK(c.receive(m) && m == ping);
   CHECK(!c.receive(m));
 
-  CHECK(c.send(std::vector<uint8_t>(300, 5)));  // 16-bit length
+  CHECK(c.send(std::vector<uint8_t>(300, 5)));
   c.step();
   auto frames = client_frames(io.out);
   CHECK(frames.size() == 3);
@@ -134,17 +128,15 @@ void test_framing() {
     CHECK(frames[2].first == 0x2 && frames[2].second == std::vector<uint8_t>(300, 5));
   }
 
-  // Oversized message from the server: dropped connection, reconnect after a backoff.
   io.in = server_frame(2, std::vector<uint8_t>(WsClient::kMaxInbound + 1, 1));
   for (int i = 0; i < 20000 && c.connected(); ++i) c.step();
   CHECK(!c.connected() && !io.is_open);
   c.step();
-  CHECK(io.opens == 1);  // waits for the backoff
+  CHECK(io.opens == 1);
   t += 300000;
   c.step();
   CHECK(io.opens == 2);
 
-  // No handshake reply within 2 s: gives up and retries later.
   io.out.clear();
   t += 2100000;
   c.step();
@@ -186,7 +178,7 @@ void test_interop() {
   });
   std::vector<uint8_t> m;
   bool have = false;
-  bool got_ping = false;  // the PING is queued too (answered on this thread already)
+  bool got_ping = false;
   for (int i = 0; i < 300 && !have; ++i) {
     if (c.receive(m)) {
       if (m.size() == proto::kHeaderSize && m[6] == static_cast<uint8_t>(proto::MsgType::Ping))
@@ -200,7 +192,7 @@ void test_interop() {
   CHECK(got_ping);
   CHECK(c.connected());
   CHECK(have && m == std::vector<uint8_t>({1, 2, 3}));
-  std::vector<uint8_t> big(70000);  // 64-bit length, like an RGB frame
+  std::vector<uint8_t> big(70000);
   for (size_t i = 0; i < big.size(); ++i) big[i] = static_cast<uint8_t>(i * 7);
   CHECK(c.send(big));
   bool done = false;
@@ -221,7 +213,7 @@ void test_interop() {
       CHECK(got[1] == std::string(big.begin(), big.end()));
     }
   }
-  srv.stop();  // server goes away: the client notices
+  srv.stop();
   bool down = false;
   for (int i = 0; i < 300 && !down; ++i) {
     down = !c.connected();
@@ -232,7 +224,7 @@ void test_interop() {
   net.join();
 }
 
-}  // namespace
+}
 
 void test_ws_client() {
   test_framing();

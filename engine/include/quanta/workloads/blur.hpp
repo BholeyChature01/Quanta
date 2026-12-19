@@ -33,4 +33,4 @@ class BlurWorkload : public Workload {
   bool outputs_match(const WorkloadOutput& a, const WorkloadOutput& b) const override;
 };
 
-}  // namespace quanta
+}
