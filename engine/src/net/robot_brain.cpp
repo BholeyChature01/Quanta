@@ -144,7 +144,7 @@ void RobotBrain::decide(std::vector<std::vector<uint8_t>>& out) {
 }
 
 std::vector<std::vector<uint8_t>> RobotBrain::on_sensor(const proto::RobotStatus& s,
-                                                        uint64_t ) {
+                                                        uint64_t) {
   std::vector<std::vector<uint8_t>> out;
   ++sensors_;
   absorb_status(s);
