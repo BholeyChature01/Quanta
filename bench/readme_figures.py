@@ -17,24 +17,30 @@ STEPS = [(6, "+50 ms"), (12, "+150 ms"), (18, "+300 ms"), (24, "clear")]
 STEPS_SECONDS = 30
 DEADLINE_MS = 100.0
 
+
 def esc(s):
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
 
 def text(x, y, s, size=13, fill=TEXT, weight=400, anchor="start", extra=""):
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="{FONT}" font-size="{size}" '
             f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" {extra}>{esc(s)}</text>')
 
+
 def svg(w, h, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
             f'<rect width="{w}" height="{h}" rx="14" fill="{BG}"/>{"".join(body)}</svg>\n')
+
 
 def med(rows, policy, cond, key):
     v = [float(r[key]) for r in rows if r["policy"] == policy and r["condition"] == cond and r[key] != ""]
     return statistics.median(v) if v else None
 
+
 def demo_misses(path):
     rows = [r for r in csv.DictReader(open(path)) if r["status"] != "probe"]
     return sum(int(r["missed"]) for r in rows), len(rows), rows
+
 
 def hero(res):
     ev = list(csv.DictReader(open(os.path.join(res, "eval_summary.csv"))))
@@ -66,6 +72,7 @@ def hero(res):
             body.append(text(x, 186 + 18 * j, line, 12.5, MUTED))
     return svg(w, h, body)
 
+
 def wrap(s, n):
     words, lines, cur = s.split(), [], ""
     for wd in words:
@@ -75,6 +82,7 @@ def wrap(s, n):
         else:
             cur = f"{cur} {wd}".strip()
     return lines + [cur] if cur else lines
+
 
 def steps(res):
     names = [("quanta", "QUANTA"), ("offload", "Always offload"), ("local", "Always onboard")]
@@ -114,6 +122,7 @@ def steps(res):
                      11, FAINT, anchor="end"))
     return svg(w, h, body)
 
+
 def contention(res):
     panels = [("demo_gpu.csv", "Always GPU"), ("demo_quanta.csv", "QUANTA")]
     w, pad_l, pad_r, top, ph, gap = 960, 200, 24, 76, 150, 30
@@ -148,6 +157,7 @@ def contention(res):
                      11, FAINT, anchor="end"))
     return svg(w, h, body)
 
+
 def main():
     ap = argparse.ArgumentParser(description="README figures from measured results (no hand-entered numbers).")
     ap.add_argument("--results", default=os.path.join("bench", "results"))
@@ -159,6 +169,7 @@ def main():
         with open(p, "w", encoding="utf-8") as f:
             f.write(fn(a.results))
         print(f"wrote {p} ({os.path.getsize(p) // 1024} KB)")
+
 
 if __name__ == "__main__":
     main()

@@ -7,6 +7,7 @@ import os
 import sys
 from collections import defaultdict
 
+
 def percentile_sorted(vals, p):
     if not vals:
         return 0.0
@@ -15,6 +16,7 @@ def percentile_sorted(vals, p):
     hi = int(math.ceil(idx))
     frac = idx - lo
     return vals[lo] * (1.0 - frac) + vals[hi] * frac
+
 
 def load_results(results_dir):
     data = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
@@ -33,6 +35,7 @@ def load_results(results_dir):
                 units[wl] = row["unit"]
     return data, units
 
+
 def load_fits(fits_path):
     fits = {}
     if not os.path.exists(fits_path):
@@ -42,6 +45,7 @@ def load_fits(fits_path):
     for item in doc.get("fits", []):
         fits[(item["workload"], item["target"])] = item
     return fits
+
 
 def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
     width, height = 760, 440
@@ -152,6 +156,7 @@ def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
         f.write("\n".join(lines))
     print(f"[PLOT] Wrote {out_svg}")
 
+
 def main():
     results_dir = sys.argv[1] if len(sys.argv) > 1 else "bench/results"
     data, units = load_results(results_dir)
@@ -163,6 +168,7 @@ def main():
         out_svg = os.path.join(results_dir, f"{wl}_crossover.svg")
         write_svg_plot(wl, units.get(wl, "units"), tgt_map, fits, out_svg)
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

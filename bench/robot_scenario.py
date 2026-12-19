@@ -11,6 +11,7 @@ os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
 
 EXE = ".exe" if os.name == "nt" else ""
 
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", default=os.path.join("build", "quanta-engine" + EXE))
@@ -114,6 +115,7 @@ def main():
     for name, ok in checks:
         print(("PASS " if ok else "FAIL ") + name)
     return 0 if all(ok for _, ok in checks) else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

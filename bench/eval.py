@@ -21,11 +21,13 @@ CONDITIONS = {
     "cut": (20, [(8, {"cut": True}), (12, {})]),
 }
 
+
 def pct(sorted_vals, p):
     if not sorted_vals:
         return None
     i = min(len(sorted_vals) - 1, max(0, round(p / 100 * (len(sorted_vals) - 1))))
     return sorted_vals[i]
+
 
 def run_one(a, policy, cond, run, port):
     dur, faults = CONDITIONS[cond]
@@ -64,6 +66,7 @@ def run_one(a, policy, cond, run, port):
                 p.wait()
     return frames_csv
 
+
 def score(frames_csv, cond):
     _, faults = CONDITIONS[cond]
     rows = []
@@ -99,8 +102,10 @@ def score(frames_csv, cond):
         "reaction_frames": statistics.median(reactions) if reactions else None,
     }
 
+
 def fmt(v, d=1):
     return "-" if v is None else f"{v:.{d}f}"
+
 
 def timeline_svg(a, path, cond="steps", run=1):
     w, h, pad, row = 900, 0, 50, 120
@@ -141,6 +146,7 @@ def timeline_svg(a, path, cond="steps", run=1):
     with open(path, "w") as f:
         f.write("\n".join(out))
     return True
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -202,6 +208,7 @@ def main():
     if timeline_svg(a, os.path.join(a.out_dir, "eval_timeline.svg")):
         print("wrote", os.path.join(a.out_dir, "eval_timeline.svg"))
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
