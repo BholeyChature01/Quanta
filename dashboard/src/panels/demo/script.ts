@@ -1,6 +1,5 @@
 import type { Command } from '../../data/types';
 
-/** The 60 s robot demo: link faults on a timeline, sent from the dashboard. */
 export interface DemoStep {
   at_s: number;
   label: string;
@@ -16,5 +15,4 @@ export const DEMO_STEPS: DemoStep[] = [
   { at_s: DEMO_SECONDS, label: 'Done', cmd: null },
 ];
 
-/** Number of steps due at `elapsed_s`: steps [already fired, dueCount) are sent now. */
 export const dueCount = (elapsed_s: number): number => DEMO_STEPS.filter((s) => s.at_s <= elapsed_s).length;

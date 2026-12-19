@@ -5,7 +5,6 @@
 
 namespace quanta {
 
-/// Tunable configuration parameters for QUANTA.
 struct Config {
   double frame_deadline_ms = 100.0;
   double safety_margin_ms = 10.0;
@@ -22,7 +21,6 @@ struct Config {
   int send_queue_depth = 1;
   int telemetry_hz = 15;
 
-  /// Returns the number of OpenMP threads to use, reserving `reserved_cpu_cores`.
   int effective_omp_threads() const {
     const int hw = static_cast<int>(std::thread::hardware_concurrency());
     if (hw <= 0) return 1;
@@ -30,4 +28,4 @@ struct Config {
   }
 };
 
-}  // namespace quanta
+}

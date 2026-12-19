@@ -56,7 +56,6 @@ __global__ void blur_5x5_kernel(const uint8_t* __restrict__ src, uint8_t* __rest
   const int gx = blockIdx.x * kTileW + tx;
   const int gy = blockIdx.y * kTileH + ty;
 
-  // Cooperatively load tile + 2-pixel halo into shared memory
   for (int dy = ty; dy < kTileH + 2 * kHalo; dy += kTileH) {
     const int sy = min(max(static_cast<int>(blockIdx.y) * kTileH + dy - kHalo, 0), height - 1);
     for (int dx = tx; dx < kTileW + 2 * kHalo; dx += kTileW) {
@@ -81,10 +80,8 @@ __global__ void blur_5x5_kernel(const uint8_t* __restrict__ src, uint8_t* __rest
   }
 }
 
-}  // namespace
+}
 
-// Per-thread buffers, stream and events reused across calls: allocating them per call cost ~10x
-// the copy+kernel time for small frames. Grow-only.
 struct BlurScratch {
   cuda::CudaStream stream;
   cuda::CudaEvent ev_start, ev_h2d, ev_kern, ev_d2h;
@@ -127,10 +124,9 @@ WorkloadResult run_blur_cuda(const WorkloadInput& input, WorkloadOutput& output)
   const double h2d_ms = cuda::CudaEvent::elapsed_ms(s.ev_start, s.ev_h2d);
   const double kernel_ms = cuda::CudaEvent::elapsed_ms(s.ev_h2d, s.ev_kern);
   const double d2h_ms = cuda::CudaEvent::elapsed_ms(s.ev_kern, s.ev_d2h);
-  // total = synchronised wall time of the whole call (staging copies included): what a task costs.
   const double total_ms =
       std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
   return WorkloadResult{h2d_ms, kernel_ms, d2h_ms, total_ms, true};
 }
 
-}  // namespace quanta
+}

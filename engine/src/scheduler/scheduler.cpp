@@ -1,4 +1,4 @@
-#include "quanta/scheduler.hpp"
+#include "quanta/scheduler/scheduler.hpp"
 
 #include <limits>
 
@@ -17,7 +17,6 @@ PlacementDecision Scheduler::decide(const std::string& workload, size_t size_uni
   PlacementDecision decision;
   decision.deadline_ms = cfg_.frame_deadline_ms;
 
-  // Best target not overloaded, and best overloaded one (used only if the first does not exist).
   double best_ms = std::numeric_limits<double>::infinity();
   Target best_target = Target::Fallback;
   double capped_ms = std::numeric_limits<double>::infinity();
@@ -29,13 +28,12 @@ PlacementDecision Scheduler::decide(const std::string& workload, size_t size_uni
     }
     TargetEstimate est;
     est.target = t;
-    est.t_send_ms = send_ms ? send_ms(t) : 0.0;  // 0 when the task runs where its data is
+    est.t_send_ms = send_ms ? send_ms(t) : 0.0;
     est.t_queue_ms = queue_ms ? queue_ms(t) : 0.0;
     est.t_return_ms = return_ms ? return_ms(t) : 0.0;
     est.t_compute_ms = model_.predict_latency_ms(workload, t, size_units, 0.0, 0.0, 0.0);
     est.t_total_ms = est.t_send_ms + est.t_queue_ms + est.t_compute_ms + est.t_return_ms;
     est.meets_deadline = (est.t_total_ms + cfg_.safety_margin_ms <= cfg_.frame_deadline_ms);
-    // Load < 0 = unknown. The overrun reacts within one task; load sampling lags ~100 ms.
     est.overloaded = (t == Target::Gpu && load && load(t) > cfg_.gpu_load_cap) ||
                      (overrun_ms && overrun_ms(t) > cfg_.safety_margin_ms);
 
@@ -97,5 +95,5 @@ Target Hysteresis::apply(const std::string& workload, const PlacementDecision& d
   return s.current;
 }
 
-}  // namespace sched
-}  // namespace quanta
+}
+}

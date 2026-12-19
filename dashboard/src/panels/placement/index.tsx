@@ -3,7 +3,6 @@ import { useDash } from '../../data/store';
 import type { Candidate } from '../../data/types';
 import { alpha, targetColor, tokens } from '../../theme/tokens';
 
-// Cost-model terms, drawn left to right in the order they happen.
 const TERMS = [
   { key: 't_send_ms', label: 'send', a: 0.35 },
   { key: 't_queue_ms', label: 'queue', a: 0.6 },
@@ -34,7 +33,6 @@ function Bar({ c, max, limit, chosen }: { c: Candidate; max: number; limit: numb
   );
 }
 
-/** Where each task runs and why: predicted T_d = send + queue + compute + return per target. */
 export function PlacementPanel() {
   const { routes, deadline_ms, margin_ms } = useDash(selectRoutes);
   if (!routes.length) {

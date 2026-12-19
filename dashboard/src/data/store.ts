@@ -12,7 +12,6 @@ const MAX_FEED = 100;
 
 export interface FeedItem { t_ms: number; kind: 'ok' | 'warn' | 'bad' | 'info'; text: string }
 
-/** Everything the dashboard knows. Shape documented in dashboard/DATA.md. */
 export interface DashState {
   conn: 'connecting' | 'open' | 'closed';
   engine: 'unknown' | 'running' | 'exited';
@@ -24,18 +23,14 @@ export interface DashState {
   hw?: HwStatsEvent;
   summary?: DemoSummaryEvent;
   errors: { t_ms: number | null; message: string }[];
-  /** GPU hog intervals in engine seconds; end_s null = still on. */
   hogBands: { start_s: number; end_s: number | null }[];
-  /** Last HISTORY_S seconds of events (rings are mutated in place; the state object is not). */
   taskStats: Ring<TaskStatsEvent>;
   hwHist: Ring<HwStatsEvent>;
   placementHist: Ring<PlacementEvent>;
-  /** Robot link (protocol 2): latest stats, history for the network chart, connection log. */
   robot?: RobotStatsEvent;
   net?: NetStatsEvent;
   netHist: Ring<{ net: NetStatsEvent; offload_ms: number | null }>;
   robotLog: { t_ms: number; message: string }[];
-  /** Event feed (newest last): robot mode/placement changes, link faults, connects, errors. */
   feed: FeedItem[];
 }
 
@@ -64,7 +59,6 @@ export function describeFault(f: NetStatsEvent['fault']): string | null {
   return parts.length ? parts.join(', ') : null;
 }
 
-/** What changed, in words, for the event feed (null = nothing worth a line). */
 function feedItem(prev: DashState, ev: EngineEvent): FeedItem | FeedItem[] | null {
   const t = ev.t_ms ?? prev.hw?.t_ms ?? 0;
   switch (ev.type) {
@@ -83,7 +77,7 @@ function feedItem(prev: DashState, ev: EngineEvent): FeedItem | FeedItem[] | nul
         const names = { quanta: 'QUANTA', local: 'always on the robot', offload: 'always offload' } as Record<string, string>;
         return { t_ms: t, kind: ev.on ? 'warn' : 'info', text: `Robot placement: ${names[ev.reason] ?? ev.reason}` };
       }
-      return null; // net: described from net_stats, which carries the values
+      return null;
     case 'net_stats': {
       const before = prev.net ? describeFault(prev.net.fault) : null;
       const now = describeFault(ev.fault);
@@ -103,7 +97,6 @@ function feedItem(prev: DashState, ev: EngineEvent): FeedItem | FeedItem[] | nul
   }
 }
 
-/** Folds one event into the state. Returns a new top-level object every time. */
 export function apply(prev: DashState, ev: EngineEvent): DashState {
   const s: DashState = { ...prev };
   const item = feedItem(prev, ev);
@@ -168,7 +161,6 @@ export function apply(prev: DashState, ev: EngineEvent): DashState {
   return s;
 }
 
-// --- the one store instance ---
 let current = initialState();
 const listeners = new Set<() => void>();
 
@@ -185,7 +177,6 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** Read store data in a panel: `const x = useDash(selectFoo)`. */
 export function useDash<T>(selector: (s: DashState) => T): T {
   const s = useSyncExternalStore(subscribe, () => current);
   return useMemo(() => selector(s), [s, selector]);

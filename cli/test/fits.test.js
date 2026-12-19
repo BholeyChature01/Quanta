@@ -9,7 +9,6 @@ const repo = path.resolve(import.meta.dirname, '..', '..');
 const exe = process.platform === 'win32' ? '.exe' : '';
 const gpuEngine = path.join(repo, 'build', 'quanta-engine' + exe);
 const cpuEngine = path.join(repo, 'build-cpu', 'quanta-engine' + exe);
-// GPU fits are expected only from a CUDA build (CI's build/ is CPU-only: runners have no GPU).
 function builtWithCuda(engine) {
   const cache = path.join(path.dirname(engine), 'CMakeCache.txt');
   if (!fs.existsSync(cache)) return false;
@@ -68,7 +67,6 @@ async function realCalibration(engine, targets) {
 test('calibrate with build/ writes cpu fits, and gpu fits if it is a CUDA build', { skip: !fs.existsSync(gpuEngine), timeout: 180000 }, () =>
   realCalibration(gpuEngine, builtWithCuda(gpuEngine) ? ['cpu', 'gpu'] : ['cpu']));
 
-// The CPU-only build stands in for a laptop without an NVIDIA GPU (Review Focus 1).
 test('calibrate with the CPU-only engine writes cpu fits only', { skip: !fs.existsSync(cpuEngine), timeout: 180000 }, () =>
   realCalibration(cpuEngine, ['cpu']));
 
@@ -76,7 +74,6 @@ test('a failing engine rejects and leaves no fits file (Review Focus 2)', async 
   const d = tmp('quanta fail ');
   const before = calibTmpDirs();
   try {
-    // A stand-in engine that fails: node itself, which exits 1 on `node bench ...` (no such script).
     const out = path.join(d, 'fits.json');
     await assert.rejects(calibrate(process.execPath, out, { log: () => {} }), /bench failed \(exit 1\):\n.+/);
     assert.equal(fs.existsSync(out), false);

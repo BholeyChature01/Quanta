@@ -1,4 +1,4 @@
-#include "quanta/json_line.hpp"
+#include "quanta/telemetry/json_line.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -51,7 +51,7 @@ JsonWriter& JsonWriter::value(double v) {
   if (!std::isfinite(v)) return null();
   sep();
   char buf[32];
-  std::snprintf(buf, sizeof buf, "%.12g", v);  // 12 digits: ms timestamps stay exact for days
+  std::snprintf(buf, sizeof buf, "%.12g", v);
   out_ += buf;
   return *this;
 }
@@ -98,7 +98,6 @@ void JsonWriter::put_string(const std::string& s) {
 
 namespace {
 
-// A scalar from a flat command object.
 struct Scalar {
   enum Kind { Str, Num, Bool } kind = Str;
   std::string s;
@@ -168,7 +167,7 @@ class Reader {
           case 'n': out += '\n'; break;
           case 't': out += '\t'; break;
           case 'r': out += '\r'; break;
-          default: return false;  // \u and others: never needed by commands
+          default: return false;
         }
       } else if (static_cast<unsigned char>(c) < 0x20) {
         return false;
@@ -214,7 +213,7 @@ class Reader {
   size_t i_ = 0;
 };
 
-}  // namespace
+}
 
 bool parse_command(const std::string& line, Command& out, std::string& err) {
   std::map<std::string, Scalar> kv;
@@ -303,4 +302,4 @@ bool parse_command(const std::string& line, Command& out, std::string& err) {
   return true;
 }
 
-}  // namespace quanta
+}

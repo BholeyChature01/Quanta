@@ -1,4 +1,3 @@
-/** Fixed-capacity FIFO: pushing past capacity drops the oldest item. */
 export class Ring<T> {
   private buf: T[] = [];
   private start = 0;
@@ -14,7 +13,6 @@ export class Ring<T> {
       this.start = (this.start + 1) % this.capacity;
     }
   }
-  /** Oldest first. */
   toArray(): T[] {
     return this.buf.slice(this.start).concat(this.buf.slice(0, this.start));
   }

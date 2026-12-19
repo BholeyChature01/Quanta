@@ -58,10 +58,8 @@ __global__ void finalize_centroids_kernel(const AccumPoint* __restrict__ acc,
   out[i] = Point3f{acc[i].x * inv, acc[i].y * inv, acc[i].z * inv};
 }
 
-}  // namespace
+}
 
-// Thrust temporary-storage allocator that keeps freed blocks for reuse (sort/reduce_by_key
-// otherwise cudaMalloc/cudaFree scratch on every call).
 class CachingAllocator {
  public:
   using value_type = char;
@@ -99,7 +97,6 @@ class CachingAllocator {
   std::map<char*, size_t> used_;
 };
 
-// Per-thread buffers, stream, events and Thrust scratch reused across calls (see blur_cuda.cu).
 struct VoxelScratch {
   cuda::CudaStream stream;
   cuda::CudaEvent ev_start, ev_h2d, ev_kern, ev_d2h;
@@ -177,10 +174,9 @@ WorkloadResult run_voxel_cuda(const WorkloadInput& input, WorkloadOutput& output
   const double h2d_ms = cuda::CudaEvent::elapsed_ms(s.ev_start, s.ev_h2d);
   const double kernel_ms = cuda::CudaEvent::elapsed_ms(s.ev_h2d, s.ev_kern);
   const double d2h_ms = cuda::CudaEvent::elapsed_ms(s.ev_kern, s.ev_d2h);
-  // total = synchronised wall time of the whole call (staging copies included): what a task costs.
   const double total_ms =
       std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
   return WorkloadResult{h2d_ms, kernel_ms, d2h_ms, total_ms, true};
 }
 
-}  // namespace quanta
+}

@@ -28,7 +28,7 @@ std::string base64(const uint8_t* p, size_t n) {
   return o;
 }
 
-}  // namespace
+}
 
 WsClient::WsClient(ByteStream& io, NowUs now_us, Random32 random32)
     : io_(io), now_(std::move(now_us)), rnd_(std::move(random32)) {}
@@ -63,7 +63,7 @@ void WsClient::fail(uint64_t now) {
   reply_.clear();
   {
     std::lock_guard<std::mutex> lk(mu_);
-    outbox_.clear();  // stale frames are worthless after a reconnect
+    outbox_.clear();
   }
   next_try_us_ = now + uint64_t(backoff_ms_) * 1000;
   backoff_ms_ = std::min(backoff_ms_ * 2, kMaxBackoffMs);
@@ -88,8 +88,6 @@ void WsClient::read_handshake(uint64_t now) {
   while (io_.available() > 0 && io_.read(&b, 1) == 1) {
     reply_ += static_cast<char>(b);
     if (reply_.size() >= 4 && reply_.compare(reply_.size() - 4, 4, "\r\n\r\n") == 0) {
-      // shortcut: Sec-WebSocket-Accept is not verified (needs SHA-1); there is no TLS either, so
-      // it would add no security on the LAN. Verify it if the client ever talks to proxies.
       if (reply_.compare(0, 12, "HTTP/1.1 101") != 0) return fail(now);
       reply_.clear();
       backoff_ms_ = kMinBackoffMs;
@@ -104,7 +102,7 @@ void WsClient::read_handshake(uint64_t now) {
 bool WsClient::write_frame(uint8_t opcode, const uint8_t* data, size_t n) {
   uint8_t h[14];
   size_t k = 0;
-  h[k++] = static_cast<uint8_t>(0x80 | opcode);  // FIN: never fragmented
+  h[k++] = static_cast<uint8_t>(0x80 | opcode);
   if (n < 126) {
     h[k++] = static_cast<uint8_t>(0x80 | n);
   } else if (n <= 0xffff) {
@@ -121,7 +119,7 @@ bool WsClient::write_frame(uint8_t opcode, const uint8_t* data, size_t n) {
   memcpy(h + k, mask, 4);
   k += 4;
   if (!io_.write(h, k)) return false;
-  uint8_t chunk[512];  // clients must mask every byte (RFC 6455 §5.3)
+  uint8_t chunk[512];
   for (size_t off = 0; off < n; off += sizeof chunk) {
     const size_t m = std::min(sizeof chunk, n - off);
     for (size_t i = 0; i < m; ++i) chunk[i] = data[off + i] ^ mask[(off + i) & 3];
@@ -131,19 +129,16 @@ bool WsClient::write_frame(uint8_t opcode, const uint8_t* data, size_t n) {
 }
 
 void WsClient::deliver(std::vector<uint8_t>&& p, uint64_t now) {
-  // PING is answered here, on the network task, so the engine measures the link and not how long
-  // the robot's loop is busy (same as the Linux transport).
   if (p.size() == proto::kHeaderSize && p[6] == static_cast<uint8_t>(proto::MsgType::Ping) &&
       p[7] == 0) {
     proto::Decoded d;
     if (proto::decode(p.data(), p.size(), d)) {
       const auto pong = proto::encode_simple(proto::MsgType::Pong, d.header.seq, d.header.t_capture);
       if (!write_frame(0x2, pong.data(), pong.size())) return fail(now);
-      // Still queued (answers_pings): the Robot counts it as proof the engine is alive.
     }
   }
   std::lock_guard<std::mutex> lk(mu_);
-  if (inbox_.size() >= kMaxInbox) inbox_.pop_front();  // robot loop stalled: keep the newest
+  if (inbox_.size() >= kMaxInbox) inbox_.pop_front();
   inbox_.emplace_back(now, std::move(p));
 }
 
@@ -173,14 +168,12 @@ void WsClient::read_frames(uint64_t now) {
       h = 10;
     }
     if (len > kMaxInbound) return fail(now);
-    const size_t mh = masked ? 4 : 0;  // servers don't mask; tolerate it anyway
+    const size_t mh = masked ? 4 : 0;
     if (rx_.size() < h + mh + len) return;
     std::vector<uint8_t> p(rx_.begin() + h + mh, rx_.begin() + h + mh + len);
     if (masked)
       for (size_t i = 0; i < p.size(); ++i) p[i] ^= rx_[h + (i & 3)];
     rx_.erase(rx_.begin(), rx_.begin() + h + mh + len);
-    // shortcut: fragmented messages are refused; the engine never fragments (IXWebSocket sends
-    // each message as one frame). Reassemble here if another server is ever used.
     if (!fin || op == 0x0) return fail(now);
     switch (op) {
       case 0x2:
@@ -192,7 +185,7 @@ void WsClient::read_frames(uint64_t now) {
       case 0x9:
         if (!write_frame(0xA, p.data(), p.size())) return fail(now);
         break;
-      default:  // text and pong: not used by the protocol
+      default:
         break;
     }
     if (state_ != State::Open) return;
@@ -228,4 +221,4 @@ void WsClient::step() {
   read_frames(now);
 }
 
-}  // namespace quanta
+}

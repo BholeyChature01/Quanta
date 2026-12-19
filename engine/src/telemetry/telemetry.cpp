@@ -1,4 +1,4 @@
-#include "quanta/telemetry.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 
 #include <algorithm>
 #include <map>
@@ -59,4 +59,4 @@ std::vector<GroupStats> summarise(const std::vector<TaskSample>& window) {
   return out;
 }
 
-}  // namespace quanta
+}

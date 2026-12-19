@@ -1,11 +1,3 @@
-"""README figures from measured results (no hand-entered numbers).
-
-Reads bench/results/{eval_summary.csv, eval_frames/*_steps_1.csv, demo_quanta.csv, demo_gpu.csv,
-robot_scenario.json} and writes assets/{hero,steps,contention}.svg. Re-run after bench/eval.py,
-`quanta-engine demo` and bench/robot_scenario.py so the README shows the latest numbers.
-
-    python bench/readme_figures.py [--results bench/results] [--out assets]
-"""
 import argparse
 import csv
 import json
@@ -13,7 +5,6 @@ import math
 import os
 import statistics
 
-# Dashboard theme (dashboard/src/theme/tokens.ts): navy #111844, indigo slate #4B5694, steel, cream
 BG, PANEL, BORDER, GRID = "#111844", "#171e4c", "#292e53", "#1e244c"
 TEXT, MUTED, FAINT = "#eae0cf", "#aeb4c4", "#7b8fb4"
 ACCENT, OK, BAD, WARN = "#eae0cf", "#86c29b", "#e8867f", "#ee9f6e"
@@ -21,7 +12,6 @@ CPU, GPU, ROBOT = "#8da2c8", "#e2c27a", "#eae0cf"
 FONT = "'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif"
 TARGET = {"cpu": CPU, "gpu": GPU, "robot": ROBOT}
 
-# bench/eval.py: warm-up before scoring, and the "steps" condition's fault times after it
 WARMUP_S = 3.0
 STEPS = [(6, "+50 ms"), (12, "+150 ms"), (18, "+300 ms"), (24, "clear")]
 STEPS_SECONDS = 30
@@ -48,7 +38,7 @@ def med(rows, policy, cond, key):
 
 
 def demo_misses(path):
-    rows = [r for r in csv.DictReader(open(path)) if r["status"] != "probe"]  # shadow probes are not tasks
+    rows = [r for r in csv.DictReader(open(path)) if r["status"] != "probe"]
     return sum(int(r["missed"]) for r in rows), len(rows), rows
 
 
@@ -169,7 +159,7 @@ def contention(res):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="README figures from measured results (no hand-entered numbers).")
     ap.add_argument("--results", default=os.path.join("bench", "results"))
     ap.add_argument("--out", default="assets")
     a = ap.parse_args()

@@ -1,6 +1,3 @@
-// Simulated robot: the QUANTA robot library driving a virtual robot that follows a red ball.
-// This is also the reference example of how a real robot program uses the library: replace the
-// World calls with your camera, motor driver and distance sensor.
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -11,7 +8,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#include <timeapi.h>  // timeBeginPeriod: 1 ms sleeps instead of ~15.6 ms
+#include <timeapi.h>
 #endif
 
 #include "quanta/quanta.h"
@@ -36,7 +33,6 @@ double now_s(std::chrono::steady_clock::time_point t0) {
 
 const char* placement_name(uint8_t p) { return p == 0 ? "robot" : (p == 2 ? "gpu" : "cpu"); }
 
-/// Per-frame evaluation log. A frame's row is written once no command can apply to it any more.
 struct FrameLog {
   struct Row {
     double t = 0;
@@ -56,7 +52,7 @@ struct FrameLog {
                       "bearing_err_deg\n");
     return f != nullptr;
   }
-  void flush_older_than(double t) {  // commands expire after watchdog_ms: rows older are final
+  void flush_older_than(double t) {
     while (f && !open.empty() && open.begin()->second.t < t) {
       const auto& [seq, r] = *open.begin();
       std::fprintf(f, "%.4f,%u,%s,%s,%d,%.3f,%d,%d,%.2f\n", r.t, seq, r.mode, r.placement,
@@ -71,7 +67,7 @@ struct FrameLog {
   }
 };
 
-}  // namespace
+}
 
 int main(int argc, char** argv) {
   std::string server = "ws://127.0.0.1:7879/", name = "sim-robot", token, csv;
@@ -111,20 +107,18 @@ int main(int argc, char** argv) {
   world.robot = {-1.0, 0.0, 0.0};
   const auto t0 = std::chrono::steady_clock::now();
 
-  // ---- the part a real robot program needs ----
   quanta::RobotConfig cfg;
   cfg.name = name;
   cfg.token = token;
   quanta::WsTransport link(server);
   quanta::Robot robot(cfg, link, quanta::steady_now_us);
-  robot.onDrive([&](float lin, float ang) { world.set_drive(lin, ang); });  // your motor driver
+  robot.onDrive([&](float lin, float ang) { world.set_drive(lin, ang); });
   robot.onStop([&] { world.set_drive(0, 0); });
-  robot.obstacle([&] { return world.range_m() < 0.25; });                   // your distance sensor
+  robot.obstacle([&] { return world.range_m() < 0.25; });
   robot.onLog([&](const char* s) {
     std::printf("[t=%.3f] %s\n", now_s(t0), s);
     std::fflush(stdout);
   });
-  // Optional: emulate a slower onboard detector (a small board runs the fallback slower).
   robot.fallback([&](const uint8_t* rgb, int w, int h) {
     const auto start = std::chrono::steady_clock::now();
     const quanta::DriveCommand c =
@@ -135,7 +129,6 @@ int main(int argc, char** argv) {
     return c;
   });
   robot.begin();
-  // ---------------------------------------------
 
   FrameLog log;
   if (!csv.empty() && !log.start(csv)) {
@@ -164,9 +157,9 @@ int main(int argc, char** argv) {
     world.ball_visible = !(t >= hide_a && t < hide_b);
     if (t >= next_frame) {
       next_frame += frame_s;
-      if (next_frame < t) next_frame = t + frame_s;  // fell behind: skip, do not burst
-      world.render(frame);                            // your camera
-      if (log.f) {  // state at capture; process() may apply this frame's command at once
+      if (next_frame < t) next_frame = t + frame_s;
+      world.render(frame);
+      if (log.f) {
         FrameLog::Row r;
         r.t = t;
         r.mode = quanta::mode_name(robot.mode());

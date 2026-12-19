@@ -1,11 +1,11 @@
-#include "quanta/session.hpp"
+#include "quanta/demo/session.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <utility>
 
-#include "quanta/gpu_hog.hpp"
+#include "quanta/workloads/gpu_hog.hpp"
 
 namespace quanta {
 namespace {
@@ -14,7 +14,7 @@ double ms_between(exec::Clock::time_point a, exec::Clock::time_point b) {
   return std::chrono::duration<double, std::milli>(b - a).count();
 }
 
-}  // namespace
+}
 
 DemoSession::DemoSession(const Config& cfg, sched::CostModel& model, std::string policy,
                          bool has_gpu, GpuLoadMonitor& gpu_monitor,
@@ -31,8 +31,6 @@ DemoSession::DemoSession(const Config& cfg, sched::CostModel& model, std::string
       scheduler_(cfg, model),
       hysteresis_(cfg),
       t0_(exec::Clock::now()) {
-  // blur and voxel run faster on the GPU at idle, so contention can push them to the CPU;
-  // matmul is faster on the CPU at every swept size (bench/results/matmul.csv) and stays there.
   auto add = [this](std::unique_ptr<Workload> wl, size_t size_param) {
     auto in = std::make_shared<const WorkloadInput>(wl->make_input(size_param));
     const size_t n = wl->size_units(*in);
@@ -140,7 +138,7 @@ void DemoSession::step(int64_t frame) {
     if (target == Target::Fallback) {
       DemoRow row = base;
       row.target = Target::Fallback;
-      row.status = "fallback";  // a robot-side fallback would run here (Phase 3)
+      row.status = "fallback";
       record(std::move(row));
     } else {
       submit(st, d, base, target, false);
@@ -150,8 +148,6 @@ void DemoSession::step(int64_t frame) {
         if (t != target) probes.push_back({s, d, base, t});
     }
   }
-  // Probes go in after all of this frame's real tasks, so FIFO order keeps them from delaying
-  // real work of the same frame.
   for (const Probe& p : probes) submit(streams_[p.stream], p.decision, p.base, p.target, true);
 }
 
@@ -238,4 +234,4 @@ std::vector<WorkloadInfo> DemoSession::stream_names() {
   return out;
 }
 
-}  // namespace quanta
+}

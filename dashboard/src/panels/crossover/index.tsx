@@ -6,7 +6,6 @@ import { useDash, type DashState } from '../../data/store';
 import { axis, line } from '../../charts/axes';
 import { targetColor } from '../../theme/tokens';
 
-/** Predicted compute time vs input size per target (live scale·(α+β·n)) + measured p50. */
 export function CrossoverPanel() {
   const workloads = useDash(selectWorkloads);
   const [picked, setPicked] = useState<string | null>(null);

@@ -5,15 +5,15 @@
 #include <thread>
 #include <vector>
 
-#include "quanta/cpu_monitor.hpp"
-#include "quanta/gpu_monitor.hpp"
-#include "quanta/json_line.hpp"
-#include "quanta/session.hpp"
-#include "quanta/events.hpp"
-#include "quanta/live.hpp"
+#include "quanta/profiler/cpu_monitor.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/telemetry/json_line.hpp"
+#include "quanta/demo/session.hpp"
+#include "quanta/telemetry/events.hpp"
+#include "quanta/live/live.hpp"
 #include <limits>
 #include <sstream>
-#include "quanta/telemetry.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 #include "test_check.hpp"
 
 namespace {
@@ -39,7 +39,6 @@ void test_json_writer() {
   EXPECT_TRUE(w.str() == expect);
   if (w.str() != expect) std::cerr << "  got " << w.str() << "\n";
 
-  // Long uptimes keep 0.001 ms resolution (t_ms ~ 1e6 after 17 min).
   quanta::JsonWriter t;
   t.begin_object().key("t").value(1234567.891).end_object();
   EXPECT_TRUE(t.str() == R"({"t":1234567.891})");
@@ -77,7 +76,6 @@ void test_parse_command() {
   EXPECT_TRUE(!quanta::parse_command(R"({"cmd":"stop"} trailing)", c, err));
   EXPECT_TRUE(!quanta::parse_command(R"({"cmd":"stop","bogus":1})", c, err));
   EXPECT_TRUE(!quanta::parse_command(R"({"cmd":"hog","on":1})", c, err));
-  // net: link fault injector (all keys optional, 0 / false by default).
   EXPECT_TRUE(quanta::parse_command(
       R"({"cmd":"net","delay_ms":50,"jitter_ms":10,"drop":0.25,"cut":true})", c, err));
   EXPECT_TRUE(c.cmd == "net" && c.delay_ms == 50 && c.jitter_ms == 10 && c.drop == 0.25 && c.cut);
@@ -87,7 +85,6 @@ void test_parse_command() {
   EXPECT_TRUE(!quanta::parse_command(R"({"cmd":"net","delay_ms":-1})", c, err));
   EXPECT_TRUE(!quanta::parse_command(R"({"cmd":"net","delay_ms":60001})", c, err));
   EXPECT_TRUE(!quanta::parse_command(R"({"cmd":"net","cut":"yes"})", c, err));
-  // policy: robot placement policy (baselines), "robot" required.
   EXPECT_TRUE(quanta::parse_command(R"({"cmd":"policy","robot":"local"})", c, err));
   EXPECT_TRUE(c.cmd == "policy" && c.robot_policy == "local");
   EXPECT_TRUE(quanta::parse_command(R"({"cmd":"policy","robot":"offload"})", c, err));
@@ -103,9 +100,9 @@ void test_telemetry_aggregator() {
   quanta::TelemetryAggregator agg;
   for (double l : {1.0, 2.0, 3.0, 10.0})
     agg.add({"blur", Target::Cpu, l, 2.0, l > 5.0, false, false, false});
-  agg.add({"blur", Target::Cpu, 50.0, 2.0, false, true, false, false});  // probe
+  agg.add({"blur", Target::Cpu, 50.0, 2.0, false, true, false, false});
   agg.add({"blur", Target::Fallback, 0.0, 0.0, false, false, true, false});
-  agg.add({"voxel", Target::Gpu, 4.0, 3.0, false, false, false, true});  // error
+  agg.add({"voxel", Target::Gpu, 4.0, 3.0, false, false, false, true});
   const std::vector<TaskSample> w = agg.swap();
   EXPECT_TRUE(w.size() == 7);
   EXPECT_TRUE(agg.swap().empty());
@@ -117,7 +114,7 @@ void test_telemetry_aggregator() {
       saw_cpu = true;
       EXPECT_TRUE(g.count == 4 && g.probes == 1 && g.misses == 1);
       EXPECT_NEAR(g.p50_ms, 2.0, 1e-12);
-      EXPECT_NEAR(g.p95_ms, 3.0, 1e-12);  // nearest-rank index int(0.95 * 3) = 2
+      EXPECT_NEAR(g.p95_ms, 3.0, 1e-12);
       EXPECT_NEAR(g.max_ms, 10.0, 1e-12);
       EXPECT_NEAR(g.predicted_mean_ms, 2.0, 1e-12);
     }
@@ -154,7 +151,6 @@ void test_hw_stats() {
   EXPECT_TRUE(g.mem_total_mb > g.mem_used_mb && g.mem_used_mb > 0.0);
 }
 
-// A fit file-free cost model: CPU wins at every size so the CPU-only path is deterministic.
 void fill_test_model(quanta::sched::CostModel& m) {
   for (const char* w : {"blur", "voxel", "matmul"}) {
     quanta::sched::LinearFit f;
@@ -166,7 +162,6 @@ void fill_test_model(quanta::sched::CostModel& m) {
   }
 }
 
-// Every line is one JSON object starting with {"type": (structure check, not a full parser).
 bool all_event_lines(const std::string& text, int& lines) {
   std::istringstream in(text);
   std::string line;
@@ -196,9 +191,9 @@ void test_demo_session() {
   fill_test_model(model);
   quanta::GpuLoadMonitor mon;
   quanta::TelemetryAggregator agg;
-  quanta::DemoSession s(cfg, model, "quanta", /*has_gpu=*/false, mon, &agg);
+  quanta::DemoSession s(cfg, model, "quanta", false, mon, &agg);
   for (int64_t f = 0; f < 10; ++f) s.step(f);
-  EXPECT_TRUE(!s.set_hog(true));  // no GPU: refused
+  EXPECT_TRUE(!s.set_hog(true));
   s.finish();
   const quanta::DemoSummary sum = s.summary();
   EXPECT_TRUE(sum.tasks == 30);
@@ -210,12 +205,11 @@ void test_demo_session() {
   EXPECT_TRUE(s.workloads().size() == 3);
   EXPECT_TRUE(agg.swap().size() == 30);
 
-  // Event emitter writes one parseable line per event.
   std::ostringstream out;
   quanta::EventEmitter em(out, cfg);
   em.hello(s.workloads_info(), false, "");
   em.state(true, "quanta", false, 1.5);
-  quanta::GpuStats g;  // unknown -> nulls
+  quanta::GpuStats g;
   em.tick(&s, quanta::summarise({{"blur", quanta::Target::Cpu, 1, 1, false, false, false, false}}),
           66.7, g, 0.25);
   em.mode_changed("hog", true, "command");
@@ -228,14 +222,13 @@ void test_demo_session() {
   rs.has_decision = true;
   quanta::sched::TargetEstimate est;
   est.target = quanta::Target::Cpu;
-  est.t_send_ms = std::numeric_limits<double>::infinity();  // unmeasured link -> null
+  est.t_send_ms = std::numeric_limits<double>::infinity();
   rs.decision.candidates.push_back(est);
   em.robot_stats(rs);
   em.net_stats(rs);
   em.robot_log("robot 'a' connected");
   int lines = 0;
   EXPECT_TRUE(all_event_lines(out.str(), lines));
-  // hello, state, hw_stats, placement, task_stats, model, mode, summary, error, robot, net, log
   EXPECT_TRUE(lines == 12);
   EXPECT_TRUE(out.str().find("\"gpu_temp_c\":null") != std::string::npos);
   EXPECT_TRUE(out.str().find("\"protocol\":3") != std::string::npos);
@@ -264,24 +257,24 @@ void test_live_controller() {
   std::ostringstream out;
   quanta::EventEmitter em(out, cfg);
   {
-    quanta::LiveController ctl(cfg, model, /*has_gpu=*/false, mon, em);
+    quanta::LiveController ctl(cfg, model, false, mon, em);
     quanta::Command c;
     c.cmd = "stop";
-    ctl.handle(c);  // nothing running -> error
+    ctl.handle(c);
     EXPECT_TRUE(count_type(out.str(), "error") == 1);
     c.cmd = "start";
     c.policy = "gpu";
-    ctl.handle(c);  // no GPU -> error
+    ctl.handle(c);
     EXPECT_TRUE(count_type(out.str(), "error") == 2 && !ctl.running());
     c.policy = "quanta";
     ctl.handle(c);
     EXPECT_TRUE(ctl.running());
     EXPECT_TRUE(count_type(out.str(), "mode_changed") == 1);
-    ctl.handle(c);  // already running -> error
+    ctl.handle(c);
     EXPECT_TRUE(count_type(out.str(), "error") == 3);
     c.cmd = "hog";
     c.on = true;
-    ctl.handle(c);  // no GPU -> error
+    ctl.handle(c);
     EXPECT_TRUE(count_type(out.str(), "error") == 4);
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
     ctl.tick(quanta::GpuStats{}, 0.5);
@@ -290,11 +283,10 @@ void test_live_controller() {
     ctl.handle(c);
     EXPECT_TRUE(!ctl.running());
     EXPECT_TRUE(count_type(out.str(), "demo_summary") == 1);
-    ctl.tick(quanta::GpuStats{}, 0.5);  // idle: hw_stats only
+    ctl.tick(quanta::GpuStats{}, 0.5);
     EXPECT_TRUE(count_type(out.str(), "placement") == 1);
     EXPECT_TRUE(count_type(out.str(), "hw_stats") == 2);
 
-    // seconds > 0 stops on its own (noticed by the next tick).
     c.cmd = "start";
     c.seconds = 0.2;
     ctl.handle(c);
@@ -303,7 +295,7 @@ void test_live_controller() {
     EXPECT_TRUE(!ctl.running());
     EXPECT_TRUE(count_type(out.str(), "demo_summary") == 2);
     c.seconds = 0.0;
-    ctl.handle(c);  // left running: the destructor must stop it cleanly
+    ctl.handle(c);
   }
   int lines = 0;
   EXPECT_TRUE(all_event_lines(out.str(), lines));
@@ -322,10 +314,9 @@ void test_run_live_pipe() {
   int lines = 0;
   EXPECT_TRUE(all_event_lines(out.str(), lines));
   EXPECT_TRUE(out.str().rfind("{\"type\":\"hello\"", 0) == 0);
-  EXPECT_TRUE(count_type(out.str(), "error") == 1);  // "not json"
-  EXPECT_TRUE(count_type(out.str(), "demo_summary") == 1);  // quit stops the demo
+  EXPECT_TRUE(count_type(out.str(), "error") == 1);
+  EXPECT_TRUE(count_type(out.str(), "demo_summary") == 1);
 
-  // Robot link on: hello names the port, `net` is accepted; without it `net` is an error.
   std::istringstream in2("{\"cmd\":\"net\",\"delay_ms\":40}\n{\"cmd\":\"quit\"}\n");
   std::ostringstream out2;
   quanta::LiveOptions opt;
@@ -341,7 +332,7 @@ void test_run_live_pipe() {
   EXPECT_TRUE(count_type(out3.str(), "error") == 1);
 }
 
-}  // namespace
+}
 
 void run_dashboard_tests() {
   test_live_controller();

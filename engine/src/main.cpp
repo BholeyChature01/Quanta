@@ -1,7 +1,7 @@
-#include "quanta/benchmark_runner.hpp"
+#include "quanta/bench/benchmark_runner.hpp"
 #include "quanta/config.hpp"
-#include "quanta/demo.hpp"
-#include "quanta/live.hpp"
+#include "quanta/demo/demo.hpp"
+#include "quanta/live/live.hpp"
 
 #include <exception>
 #include <cstdlib>
@@ -24,7 +24,7 @@ void print_usage() {
             << "          ws://<this machine>:<robot-port>/ (0 = off)\n";
 }
 
-}  // namespace
+}
 
 static int run(int argc, char** argv) {
   if (argc < 2) {
@@ -127,7 +127,7 @@ static int run(int argc, char** argv) {
 int main(int argc, char** argv) {
   try {
     return run(argc, argv);
-  } catch (const std::exception& e) {  // e.g. QUANTA_CUDA_CHECK; report instead of abort()
+  } catch (const std::exception& e) {
     std::cerr << "[ERROR] " << e.what() << "\n";
     return 1;
   }

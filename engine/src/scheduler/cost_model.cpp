@@ -1,5 +1,5 @@
-#include "quanta/cost_model.hpp"
-#include "quanta/gpu_hog.hpp"
+#include "quanta/scheduler/cost_model.hpp"
+#include "quanta/workloads/gpu_hog.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -22,8 +22,6 @@ double gpu_hog_max_kernel_ms() { return 0.0; }
 namespace sched {
 
 namespace {
-// Weighted least squares for alpha + beta*n. A negative fixed cost is not physical: clamp alpha
-// to 0 and refit beta through the origin.
 void weighted_fit(const std::vector<double>& x, const std::vector<double>& y,
                   const std::vector<double>& w, double mean_y, LinearFit& fit) {
   double sw = 0.0, swx = 0.0, swy = 0.0, swxx = 0.0, swxy = 0.0;
@@ -50,7 +48,7 @@ void weighted_fit(const std::vector<double>& x, const std::vector<double>& y,
     fit.beta_ms_per_unit = swxx > 0.0 ? swxy / swxx : 0.0;
   }
 }
-}  // namespace
+}
 
 LinearFit fit_alpha_beta(const std::vector<double>& sizes, const std::vector<double>& medians_ms) {
   LinearFit fit{};
@@ -68,8 +66,6 @@ LinearFit fit_alpha_beta(const std::vector<double>& sizes, const std::vector<dou
   for (size_t i = 0; i < k; ++i) sum_y += medians_ms[i];
   const double mean_y = sum_y / static_cast<double>(k);
 
-  // Least absolute relative error via IRLS: robust to single anomalous sizes, and it targets
-  // the metric we report (median relative error). Start from weights 1/y^2 (relative LS).
   std::vector<double> w(k, 0.0);
   for (size_t i = 0; i < k; ++i) {
     if (medians_ms[i] > 1e-9) w[i] = 1.0 / (medians_ms[i] * medians_ms[i]);
@@ -85,7 +81,6 @@ LinearFit fit_alpha_beta(const std::vector<double>& sizes, const std::vector<dou
   }
   weighted_fit(sizes, medians_ms, w, mean_y, fit);
 
-  // Compute R^2 and median relative error (%)
   double ss_tot = 0.0, ss_res = 0.0;
   std::vector<double> rel_errs;
   rel_errs.reserve(k);
@@ -141,9 +136,6 @@ void CostModel::observe(const std::string& workload, Target target, size_t n, do
   if (!fit) return;
   const double base = fit->predict_ms(n);
   if (base <= 1e-6) return;
-  // Contention can slow a target >10x, so the clamp is wide; the EMA runs on log(ratio) so a
-  // slowdown is unlearned as fast as it was learned and one outlier moves the scale by at most
-  // ratio^ema_alpha.
   const double ratio = std::clamp(measured_ms / base, 0.01, 100.0);
   std::lock_guard<std::mutex> lock(scales_mu_);
   auto it = scales_.emplace(std::make_pair(workload, target), 1.0).first;
@@ -183,7 +175,6 @@ bool CostModel::load_json(const std::string& path) {
   const std::string content = buf.str();
 
   fits_.clear();
-  // Parse each object inside "fits": [...]
   std::regex obj_re(R"(\{[^\{\}]*\})");
   std::regex str_wl(R"re("workload"\s*:\s*"([^"]+)")re");
   std::regex str_tgt(R"re("target"\s*:\s*"([^"]+)")re");
@@ -218,5 +209,5 @@ bool CostModel::load_json(const std::string& path) {
   return !fits_.empty();
 }
 
-}  // namespace sched
-}  // namespace quanta
+}
+}

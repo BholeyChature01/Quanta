@@ -1,6 +1,6 @@
 #include "quanta/cuda_utils.hpp"
-#include "quanta/gpu_hog.hpp"
 #include "quanta/workload.hpp"
+#include "quanta/workloads/gpu_hog.hpp"
 
 #include <atomic>
 #include <cstdio>
@@ -18,8 +18,6 @@ __device__ __forceinline__ unsigned long long global_timer_ns() {
   return t;
 }
 
-// The first thread to run stamps the start time; every thread spins until kernel_ns after it,
-// so blocks that start late exit early and the kernel stays ~kernel_ns long.
 __global__ void spin_kernel(unsigned long long* start, unsigned long long kernel_ns) {
   atomicCAS(start, 0ULL, global_timer_ns());
   const unsigned long long t0 = *reinterpret_cast<volatile unsigned long long*>(start);
@@ -27,7 +25,7 @@ __global__ void spin_kernel(unsigned long long* start, unsigned long long kernel
   }
 }
 
-std::mutex g_mu;  // guards g_thread across start/stop
+std::mutex g_mu;
 std::thread g_thread;
 std::atomic<bool> g_run{false};
 std::atomic<double> g_max_kernel_ms{0.0};
@@ -38,7 +36,6 @@ void hog_loop(double kernel_ms, std::promise<bool> ready) {
     cudaDeviceProp prop{};
     QUANTA_CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
     constexpr int kThreads = 256;
-    // One full resident wave: every SM at its thread limit.
     const int blocks = prop.multiProcessorCount * (prop.maxThreadsPerMultiProcessor / kThreads);
     const auto kernel_ns = static_cast<unsigned long long>(kernel_ms * 1e6);
     cuda::CudaStream stream;
@@ -51,13 +48,13 @@ void hog_loop(double kernel_ms, std::promise<bool> ready) {
       spin_kernel<<<blocks, kThreads, 0, stream.get()>>>(start.get(), kernel_ns);
       QUANTA_CUDA_CHECK(cudaGetLastError());
       ev1.record(stream.get());
-      if (!signalled) {  // first kernel is queued: contention is real from here on
+      if (!signalled) {
         ready.set_value(true);
         signalled = true;
       }
       QUANTA_CUDA_CHECK(cudaStreamSynchronize(stream.get()));
       const double ms = cuda::CudaEvent::elapsed_ms(ev0, ev1);
-      if (ms > g_max_kernel_ms.load()) g_max_kernel_ms = ms;  // only this thread writes
+      if (ms > g_max_kernel_ms.load()) g_max_kernel_ms = ms;
     }
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[ERROR] gpu hog stopped: %s\n", e.what());
@@ -66,7 +63,7 @@ void hog_loop(double kernel_ms, std::promise<bool> ready) {
   if (!signalled) ready.set_value(false);
 }
 
-}  // namespace
+}
 
 bool start_gpu_hog(double kernel_ms) {
   if (!(kernel_ms > 0.0 && kernel_ms <= 10.0) || !cuda_is_available()) return false;
@@ -78,7 +75,7 @@ bool start_gpu_hog(double kernel_ms) {
   std::future<bool> started = ready.get_future();
   g_thread = std::thread(hog_loop, kernel_ms, std::move(ready));
   if (started.get()) return true;
-  g_thread.join();  // setup failed; error already printed
+  g_thread.join();
   return false;
 }
 
@@ -90,4 +87,4 @@ void stop_gpu_hog() {
   if (g_thread.joinable()) g_thread.join();
 }
 
-}  // namespace quanta
+}

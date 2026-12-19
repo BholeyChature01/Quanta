@@ -1,5 +1,3 @@
-// Copies a build's binaries into packages/<platform-arch>/bin/ for npm pack (release.yml, Phase 5).
-//   node scripts/stage-binaries.js <buildDir> <platform-arch>     e.g. build win32-x64
 import fs from 'node:fs';
 import path from 'node:path';
 

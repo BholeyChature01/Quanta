@@ -6,8 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(QUANTA_CUDA "Enable CUDA support" ON)
-# GCC/Clang -march. Dev builds tune for this CPU; release binaries use a
-# portable baseline so they run on any x86-64 laptop (release.yml passes x86-64-v2).
 set(QUANTA_MARCH "native" CACHE STRING "GCC/Clang -march value")
 
 find_package(OpenMP REQUIRED)
@@ -40,8 +38,6 @@ if(QUANTA_CUDA)
   include(CheckLanguage)
   check_language(CUDA)
   if(CMAKE_CUDA_COMPILER)
-    # Must be set before enable_language, which otherwise fills in nvcc's default (sm_75).
-    # 120 = RTX 50-series GPU in use; override with -DCMAKE_CUDA_ARCHITECTURES=<cc>.
     if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
       set(CMAKE_CUDA_ARCHITECTURES 120)
     endif()
@@ -55,7 +51,7 @@ if(QUANTA_CUDA)
     src/workloads/cuda/follow_cuda.cu
     src/workloads/cuda/gpu_hog.cu
     )
-    find_package(CUDAToolkit REQUIRED)  # headers for nvml.h / cuda_runtime.h in .cpp files
+    find_package(CUDAToolkit REQUIRED)
     set(QUANTA_HAS_CUDA 1)
     message(STATUS "QUANTA: CUDA enabled (architectures: ${CMAKE_CUDA_ARCHITECTURES})")
   else()
@@ -93,14 +89,13 @@ function(quanta_apply_compile_options target_name)
     target_compile_options(${target_name} PRIVATE
       $<$<COMPILE_LANGUAGE:CUDA>:-O3 --use_fast_math>
     )
-    if(MSVC)  # CUDA 13 CCCL headers require MSVC's conforming preprocessor
+    if(MSVC)
       target_compile_options(${target_name} PRIVATE
         $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=/Zc:preprocessor>)
     endif()
   endif()
 endfunction()
 
-# Capture git commit if available
 execute_process(
   COMMAND git rev-parse --short HEAD
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..
@@ -115,7 +110,6 @@ endif()
 add_executable(quanta-engine ${QUANTA_SOURCES})
 quanta_apply_compile_options(quanta-engine)
 
-# Tests
 enable_testing()
 set(QUANTA_TEST_SOURCES
   tests/test_main.cpp
@@ -151,8 +145,7 @@ endif()
 
 add_executable(quanta-tests ${QUANTA_TEST_SOURCES})
 quanta_apply_compile_options(quanta-tests)
-target_link_libraries(quanta-tests PRIVATE quanta_robot)  # robot side of the link tests
+target_link_libraries(quanta-tests PRIVATE quanta_robot)
 add_test(NAME quanta-tests COMMAND quanta-tests WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
-# Robot library (shared protocol codec + simulated robot), built and tested with the engine.
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../robot ${CMAKE_BINARY_DIR}/robot)

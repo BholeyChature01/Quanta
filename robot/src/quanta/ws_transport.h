@@ -1,6 +1,3 @@
-// WebSocket link to the QUANTA engine for Linux / Windows robot programs (IXWebSocket).
-// Reconnects automatically. Received messages are queued and handed to Robot::update() on your
-// thread; nothing here touches the motors.
 #pragma once
 
 #include <stdint.h>
@@ -20,12 +17,10 @@ class WebSocket;
 
 namespace quanta {
 
-/// Monotonic microseconds (std::chrono::steady_clock) for Robot's clock.
 uint64_t steady_now_us();
 
 class WsTransport : public Transport {
  public:
-  /// url: "ws://<laptop-ip>:7879/" (the address `quanta start` prints).
   explicit WsTransport(const std::string& url);
   ~WsTransport() override;
   WsTransport(const WsTransport&) = delete;
@@ -40,8 +35,8 @@ class WsTransport : public Transport {
  private:
   std::unique_ptr<ix::WebSocket> ws_;
   std::mutex mu_;
-  std::deque<std::pair<uint64_t, std::vector<uint8_t>>> inbox_;  // (arrival µs, message)
+  std::deque<std::pair<uint64_t, std::vector<uint8_t>>> inbox_;
   uint64_t last_us_ = 0;
 };
 
-}  // namespace quanta
+}

@@ -1,4 +1,4 @@
-#include "quanta/executor.hpp"
+#include "quanta/executors/executor.hpp"
 
 #include <algorithm>
 #include <exception>
@@ -35,8 +35,6 @@ double Executor::queued_ms() const {
   const double elapsed =
       std::chrono::duration<double, std::milli>(Clock::now() - running_start_).count();
   if (elapsed <= running_pred_ms_) return waiting + (running_pred_ms_ - elapsed);
-  // The running task has overrun: this target is at least elapsed/predicted slower than the
-  // model says right now, so price the waiting work at that rate (before any task completes).
   return running_pred_ms_ > 0.0 ? waiting * (elapsed / running_pred_ms_) : waiting;
 }
 
@@ -57,7 +55,7 @@ void Executor::loop() {
   for (;;) {
     std::unique_lock<std::mutex> lock(mu_);
     work_cv_.wait(lock, [this] { return stop_ || !queue_.empty(); });
-    if (queue_.empty()) return;  // stop_ set and nothing left to drain
+    if (queue_.empty()) return;
     Task task = std::move(queue_.front().first);
     const Clock::time_point submitted = queue_.front().second;
     queue_.pop_front();
@@ -92,7 +90,6 @@ void Executor::loop() {
     r.finished = Clock::now();
 
     if (r.status == TaskStatus::Ok) {
-      // Wall time, not kernel time: buffer setup in run_gpu is real busy time for this target.
       const double wall_ms =
           std::chrono::duration<double, std::milli>(r.finished - r.started).count();
       model_.observe(task.workload->name(), target_, task.size_units, wall_ms, cfg_.ema_alpha);
@@ -111,5 +108,5 @@ void Executor::loop() {
   }
 }
 
-}  // namespace exec
-}  // namespace quanta
+}
+}

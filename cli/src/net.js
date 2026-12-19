@@ -1,6 +1,5 @@
 import os from 'node:os';
 
-/** Addresses a robot on the LAN can use to reach this laptop's engine (loopback last). */
 export function robotUrls(port, interfaces = os.networkInterfaces()) {
   const urls = [];
   for (const list of Object.values(interfaces)) {

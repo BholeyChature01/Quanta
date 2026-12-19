@@ -3,7 +3,6 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-// Arduino AVR and some embedded toolchains build without exceptions.
 #if defined(__cpp_exceptions) || defined(__EXCEPTIONS) || defined(_CPPUNWIND)
 #define QUANTA_TRY try
 #define QUANTA_CATCH catch (...)
@@ -28,7 +27,7 @@ const char* mode_name(Mode m) {
 
 namespace {
 float clampf(float v, float lim) { return v > lim ? lim : (v < -lim ? -lim : v); }
-}  // namespace
+}
 
 Robot::Robot(const RobotConfig& cfg, Transport& transport, NowUs now_us)
     : cfg_(cfg), tr_(transport), now_fn_(now_us) {}
@@ -37,7 +36,7 @@ void Robot::begin() {
   const uint64_t t = now();
   mode_ = Mode::SafeStop;
   mode_since_us_ = t;
-  stop_motors();  // known state: motors off until a valid command arrives
+  stop_motors();
   log("QUANTA robot '%s' started in SafeStop (watchdog %u ms)", cfg_.name.c_str(),
       static_cast<unsigned>(cfg_.watchdog_ms));
 }
@@ -47,18 +46,17 @@ bool Robot::link_alive(uint64_t t) const {
 }
 
 void Robot::set_mode(Mode m, const char* why, uint64_t t) {
-  // Rule 5: only Offload <-> Local <-> SafeStop.
   const int from = static_cast<int>(mode_), to = static_cast<int>(m);
   if (m == mode_ || from - to > 1 || to - from > 1) return;
   log("mode %s -> %s (%s)", mode_name(mode_), mode_name(m), why);
-  if (mode_ == Mode::Offload) good_probes_ = 0;  // left Offload because the laptop path failed
+  if (mode_ == Mode::Offload) good_probes_ = 0;
   mode_ = m;
   mode_since_us_ = t;
   if (m == Mode::SafeStop) stop_motors();
 }
 
 void Robot::check_obstacle() {
-  bool hit = true;  // a failing sensor counts as an obstacle
+  bool hit = true;
   QUANTA_TRY { hit = obstacle_fn_ ? obstacle_fn_() : false; }
   QUANTA_CATCH { fault("obstacle callback threw; treating as obstacle"); }
   if (hit) {
@@ -72,7 +70,7 @@ void Robot::check_obstacle() {
 }
 
 void Robot::update() {
-  check_obstacle();  // rule 1 + 6: first, and independent of everything below
+  check_obstacle();
   QUANTA_TRY { tr_.poll(); }
   QUANTA_CATCH { fault("transport poll threw"); }
   const uint64_t t = now();
@@ -100,7 +98,7 @@ void Robot::update() {
   was_connected_ = c;
 
   std::vector<uint8_t> msg;
-  for (int i = 0; i < 64; ++i) {  // bounded: a flood cannot starve the safety checks
+  for (int i = 0; i < 64; ++i) {
     bool got = false;
     QUANTA_TRY { got = tr_.receive(msg); }
     QUANTA_CATCH { fault("transport receive threw"); }
@@ -108,7 +106,7 @@ void Robot::update() {
     handle(msg, t);
   }
 
-  if (motors_on_ && t >= valid_until_us_) stop_motors();  // applied command expired (rule 2)
+  if (motors_on_ && t >= valid_until_us_) stop_motors();
   if (inflight_seq_ && t - inflight_us_ > wd) inflight_seq_ = 0;
   if (probe_seq_ && t - probe_us_ > wd) {
     probe_seq_ = 0;
@@ -121,8 +119,6 @@ void Robot::update() {
     case Mode::Offload: {
       uint64_t last = laptop_drives ? last_engine_cmd_us_ : last_local_cmd_us_;
       if (last < mode_since_us_) last = mode_since_us_;
-      // A placement change starts the new source's watchdog (it had no chance to command yet).
-      // Motors still stop on command expiry, so flipping placement cannot keep a robot moving.
       if (last < placement_since_us_) last = placement_since_us_;
       if (!alive)
         set_mode(Mode::Local, "link lost", t);
@@ -176,10 +172,8 @@ void Robot::process(const uint8_t* rgb, int w, int h) {
       ++stats_.frames_sent;
       send(proto::encode_frame(f, rgb, bytes, seq, t));
     } else {
-      ++stats_.frames_in_flight_skipped;  // latest frame wins; this one is dropped
+      ++stats_.frames_in_flight_skipped;
     }
-    // Keep local_ms fresh for the engine's cost model; not applied. Rarely: the run blocks this
-    // thread, so the in-flight frame's command waits behind it.
     if (t - local_timed_us_ >= static_cast<uint64_t>(cfg_.local_refresh_ms) * 1000u) {
       bool ok = false;
       run_fallback(rgb, w, h, ok);
@@ -187,7 +181,6 @@ void Robot::process(const uint8_t* rgb, int w, int h) {
     return;
   }
 
-  // Probe first, so its latency measures the link and not the onboard model's run time.
   bool probed = false;
   if (link_up_ && periodic && probe_seq_ == 0) {
     f.status = status();
@@ -206,7 +199,7 @@ void Robot::process(const uint8_t* rgb, int w, int h) {
       if (try_apply(seq, true, cmd.linear, cmd.angular, cfg_.watchdog_ms, Source::Local, now()))
         last_local_cmd_us_ = now();
     } else if (motors_on_) {
-      stop_motors();  // target lost: do not keep driving on the previous command
+      stop_motors();
     }
   }
   if (link_up_ && !probed) send(proto::encode_sensor(status(), seq, t));
@@ -252,10 +245,10 @@ void Robot::handle(const std::vector<uint8_t>& msg, uint64_t t) {
     link_up_ = false;
     return;
   }
-  if (!link_up_) return;  // nothing else counts before the engine accepted us
+  if (!link_up_) return;
   last_engine_msg_us_ = t;
   switch (type) {
-    case proto::MsgType::Ping:  // liveness counted above; reply unless the transport already did
+    case proto::MsgType::Ping:
       if (!tr_.answers_pings())
         send(proto::encode_simple(proto::MsgType::Pong, d.header.seq, d.header.t_capture));
       break;
@@ -271,7 +264,7 @@ void Robot::handle(const std::vector<uint8_t>& msg, uint64_t t) {
       on_command(d.command, t);
       break;
     default:
-      break;  // FRAME/SENSOR/PONG/HELLO from the engine are not expected; ignore
+      break;
   }
 }
 
@@ -281,14 +274,12 @@ void Robot::on_command(const proto::CommandMsg& c, uint64_t t) {
     ++stats_.dropped_unknown_seq;
     return;
   }
-  // Latency from the transport's arrival time (excludes time this loop was busy elsewhere).
-  // Validity below still uses `t`, the time the command would be applied.
   uint64_t arrived = 0;
   QUANTA_TRY { arrived = tr_.last_receive_us(); }
   QUANTA_CATCH { arrived = 0; }
   if (arrived == 0 || arrived > t || arrived < t_cap) arrived = t;
   const float latency_ms = static_cast<float>(arrived - t_cap) / 1000.0f;
-  if (c.seq_of_frame == probe_seq_) {  // probe reply: measure the laptop path, never apply
+  if (c.seq_of_frame == probe_seq_) {
     probe_seq_ = 0;
     last_offload_ms_ = latency_ms;
     last_offload_seq_ = c.seq_of_frame;
@@ -298,7 +289,7 @@ void Robot::on_command(const proto::CommandMsg& c, uint64_t t) {
       good_probes_ = 0;
     return;
   }
-  if (c.probe) return;  // reply to a probe we already timed out
+  if (c.probe) return;
   if (c.seq_of_frame == inflight_seq_) {
     inflight_seq_ = 0;
     last_offload_ms_ = latency_ms;
@@ -313,7 +304,6 @@ void Robot::on_command(const proto::CommandMsg& c, uint64_t t) {
 
 bool Robot::try_apply(uint32_t seq, bool valid, float lin, float ang, uint16_t valid_for_ms,
                       Source src, uint64_t t) {
-  // Rule 2: newer than anything applied, and still valid by this robot's own clock.
   if (seq <= last_applied_seq_) {
     ++stats_.dropped_old_seq;
     return false;
@@ -331,13 +321,13 @@ bool Robot::try_apply(uint32_t seq, bool valid, float lin, float ang, uint16_t v
   last_applied_seq_ = seq;
   ++stats_.commands_applied;
   if (src == Source::Engine) last_engine_cmd_us_ = t;
-  if (!valid || obstacle_active_) {  // no target, or rule 6
+  if (!valid || obstacle_active_) {
     if (motors_on_) stop_motors();
   } else {
     valid_until_us_ = until;
     drive(clampf(lin, cfg_.follow.max_linear), clampf(ang, cfg_.follow.max_angular));
   }
-  if (apply_fn_) {  // after the motors are set: a throwing observer ends in a fault (rule 4)
+  if (apply_fn_) {
     QUANTA_TRY { apply_fn_(seq, src == Source::Engine, static_cast<float>(t - t_cap) / 1000.0f); }
     QUANTA_CATCH { fault("apply callback threw"); }
   }
@@ -364,7 +354,7 @@ void Robot::stop_motors() {
 }
 
 void Robot::fault(const char* what) {
-  stop_motors();  // rule 4: motors first
+  stop_motors();
   ++stats_.errors;
   log("error: %s; motors stopped", what);
 }
@@ -408,4 +398,4 @@ void Robot::log(const char* fmt, ...) {
   log_fn_(buf);
 }
 
-}  // namespace quanta
+}

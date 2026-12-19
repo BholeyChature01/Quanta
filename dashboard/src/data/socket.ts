@@ -3,7 +3,6 @@ import type { Command, EngineEvent } from './types';
 
 let ws: WebSocket | null = null;
 
-/** Connects to the CLI relay (same origin, /ws) and reconnects every second when dropped. */
 export function connect(): void {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   ws = new WebSocket(`${proto}://${location.host}/ws`);

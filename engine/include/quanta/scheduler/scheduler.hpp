@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "quanta/config.hpp"
-#include "quanta/cost_model.hpp"
+#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/workload.hpp"
 
 namespace quanta {
@@ -20,8 +20,6 @@ struct TargetEstimate {
   double t_return_ms = 0.0;
   double t_total_ms = 0.0;
   bool meets_deadline = false;
-  // GPU above gpu_load_cap, or the target's running task is > safety_margin_ms past its
-  // prediction: used only if nothing else meets the deadline.
   bool overloaded = false;
 };
 
@@ -32,10 +30,6 @@ struct PlacementDecision {
   std::vector<TargetEstimate> candidates;
 };
 
-/// Picks the available target with lowest predicted T_d (network + queue wait + scaled compute)
-/// that satisfies T_d + safety_margin_ms <= frame_deadline_ms (§5). An overloaded target (GPU
-/// load above gpu_load_cap, or running task overrun > safety_margin_ms) only receives work that
-/// cannot meet its deadline anywhere else.
 class Scheduler {
  public:
   Scheduler(const Config& cfg, const CostModel& model);
@@ -53,10 +47,6 @@ class Scheduler {
   const CostModel& model_;
 };
 
-/// Filters scheduler decisions per workload stream: stay on the current target unless a
-/// challenger wins by >= hysteresis_gain for hysteresis_frames consecutive decisions.
-/// Switches immediately when the current target is gone, overloaded, or predicted to miss the
-/// deadline.
 class Hysteresis {
  public:
   explicit Hysteresis(const Config& cfg) : cfg_(cfg) {}
@@ -74,5 +64,5 @@ class Hysteresis {
   std::map<std::string, State> states_;
 };
 
-}  // namespace sched
-}  // namespace quanta
+}
+}

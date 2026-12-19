@@ -1,13 +1,3 @@
-// QUANTA robot library: add to your robot program, give it camera frames and three callbacks.
-// The safety layer lives here and never depends on the network or the engine:
-//  - obstacle() is polled on every update(); true stops the motors in any mode;
-//  - a command is applied only if seq_of_frame > last applied and now < t_capture(seq) + valid_for,
-//    with t_capture taken from this robot's own record of the frame;
-//  - no valid command within watchdog_ms: Offload -> Local (fallback); fallback silent for
-//    watchdog_ms: Local -> SafeStop (motors off); recovery one step at a time after
-//    hysteresis_frames good frames;
-//  - any error in a callback: motors stop first, then the error is logged.
-// Everything runs on the caller's thread. Call update() at least every 20 ms.
 #pragma once
 
 #include <stdint.h>
@@ -26,13 +16,13 @@ const char* mode_name(Mode m);
 
 struct RobotConfig {
   std::string name = "robot";
-  std::string token;            // must match the engine's --robot-token, if it has one
-  uint16_t watchdog_ms = 200;   // default watchdog_ms
+  std::string token;
+  uint16_t watchdog_ms = 200;
   uint16_t hysteresis_frames = 5;
-  uint16_t probe_every = 5;     // frames between laptop probes while not offloading
-  uint16_t local_refresh_ms = 1000;  // while offloading, re-time the onboard model this often
-  proto::ColorTarget target;    // what the built-in follower looks for
-  proto::FollowParams follow;   // follower gains; max_linear/max_angular also clamp every command
+  uint16_t probe_every = 5;
+  uint16_t local_refresh_ms = 1000;
+  proto::ColorTarget target;
+  proto::FollowParams follow;
 };
 
 struct RobotStats {
@@ -44,14 +34,12 @@ struct RobotStats {
 
 class Robot {
  public:
-  using NowUs = std::function<uint64_t()>;  // monotonic microseconds
+  using NowUs = std::function<uint64_t()>;
   using DriveFn = std::function<void(float linear_mps, float angular_radps)>;
   using StopFn = std::function<void()>;
   using ObstacleFn = std::function<bool()>;
   using FallbackFn = std::function<DriveCommand(const uint8_t* rgb, int w, int h)>;
   using LogFn = std::function<void(const char*)>;
-  /// Observation only: a command was applied (seq of its frame, computed on the laptop or on
-  /// board, capture -> apply latency by this robot's clock). Runs after the safety checks.
   using ApplyFn = std::function<void(uint32_t seq, bool from_engine, float latency_ms)>;
 
   Robot(const RobotConfig& cfg, Transport& transport, NowUs now_us);
@@ -59,16 +47,12 @@ class Robot {
   void onDrive(DriveFn f) { drive_fn_ = f; }
   void onStop(StopFn f) { stop_fn_ = f; }
   void obstacle(ObstacleFn f) { obstacle_fn_ = f; }
-  /// Optional: your own onboard model. Default: built-in colour follower.
   void fallback(FallbackFn f) { fallback_fn_ = f; }
   void onLog(LogFn f) { log_fn_ = f; }
-  /// Optional: measure what the robot applies (evaluation, logging).
   void onApply(ApplyFn f) { apply_fn_ = f; }
 
   void begin();
-  /// One RGB888 camera frame (w*h*3 bytes). Sends it to the laptop or runs the fallback.
   void process(const uint8_t* rgb, int w, int h);
-  /// Safety checks, network messages, watchdog. Call at least every 20 ms.
   void update();
 
   Mode mode() const { return mode_; }
@@ -78,7 +62,6 @@ class Robot {
   bool obstacleActive() const { return obstacle_active_; }
   float localMs() const { return local_ms_; }
   float lastOffloadMs() const { return last_offload_ms_; }
-  /// Sequence number of the newest frame given to process() (0 before the first).
   uint32_t lastFrameSeq() const { return seq_; }
   const RobotStats& stats() const { return stats_; }
   const RobotConfig& config() const { return cfg_; }
@@ -129,11 +112,11 @@ class Robot {
   uint64_t inflight_us_ = 0, probe_us_ = 0;
   uint16_t good_probes_ = 0, good_local_ = 0;
   float local_ms_ = -1.0f, last_offload_ms_ = -1.0f;
-  uint64_t local_timed_us_ = 0;  // last onboard run (for local_refresh_ms)
+  uint64_t local_timed_us_ = 0;
   uint32_t last_offload_seq_ = 0;
   static constexpr int kCaptures = 32;
   Capture captures_[kCaptures];
   RobotStats stats_;
 };
 
-}  // namespace quanta
+}

@@ -1,4 +1,3 @@
-// End-to-end with the real engine (skipped when it has not been built).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -69,8 +68,7 @@ test('real engine + simulated robot: offload, link cut -> robot Local, restore',
     assert.ok(latest.net_stats.rtt_p95_ms < 20);
     ws.send(JSON.stringify({ cmd: 'net', cut: true }));
     assert.ok(await until(() => latest.net_stats?.fault?.cut === true, 2000));
-    await new Promise((r) => setTimeout(r, 600));  // > watchdog_ms: the robot must notice
-    // The engine no longer hears the robot while cut; the robot reports Local once restored.
+    await new Promise((r) => setTimeout(r, 600));
     ws.send(JSON.stringify({ cmd: 'net' }));
     assert.ok(await until(() => seen.has('mode:Local') || latest.robot_stats?.mode === 'Local', 3000), 'robot went Local during the cut');
     assert.ok(await until(() => latest.robot_stats?.mode === 'Offload', 5000), 'robot back to Offload');

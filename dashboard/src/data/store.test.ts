@@ -34,7 +34,7 @@ describe('apply', () => {
     const s = apply(initialState(), hello);
     expect(s.hello?.config.frame_deadline_ms).toBe(100);
     expect(s.engine).toBe('running');
-    expect(s.taskStats.capacity).toBe(600); // 60 s x 10 Hz
+    expect(s.taskStats.capacity).toBe(600);
   });
 
   it('task_stats appends history and feeds latency series', () => {
@@ -48,7 +48,7 @@ describe('apply', () => {
     expect(selectPipeline(s).find((p) => p.target === 'cpu')?.queued_ms).toBe(4);
     expect(selectPipeline(s).find((p) => p.target === 'cpu')?.tasks_per_s).toBeCloseTo(30);
     s = apply(s, { type: 'state', t_ms: 300, running: false, policy: null, hog: false, elapsed_s: 0 });
-    expect(selectPipeline(s)).toEqual([]); // stopped: no stale queue numbers
+    expect(selectPipeline(s)).toEqual([]);
   });
 
   it('every apply returns a new object (store change detection)', () => {
@@ -123,7 +123,7 @@ describe('robot link', () => {
     const r = selectRobot(s);
     expect(r.port).toBe(7879);
     expect(r.stats?.mode).toBe('Offload');
-    expect(r.stats?.decision?.candidates[1].t_total_ms).toBeNull(); // unmeasured link -> null
+    expect(r.stats?.decision?.candidates[1].t_total_ms).toBeNull();
     expect(r.log.at(-1)?.message).toContain('connected');
     const n = selectNet(s);
     expect(n.latest?.rtt_p95_ms).toBe(150);
@@ -159,7 +159,7 @@ describe('event feed + overview', () => {
   it('feed records robot mode and placement changes, faults and errors, newest last', () => {
     let s = apply(initialState(), hello);
     s = apply(s, robot(100, 'Offload', 'cpu'));
-    s = apply(s, robot(200, 'Offload', 'cpu')); // no change: no entry
+    s = apply(s, robot(200, 'Offload', 'cpu'));
     s = apply(s, robot(300, 'Local', 'robot'));
     const net = (t: number, delay: number): EngineEvent => ({
       type: 'net_stats', t_ms: t, connected: true, rtt_p50_ms: 1, rtt_p95_ms: 1, rtt_samples: 5,
@@ -168,7 +168,7 @@ describe('event feed + overview', () => {
     });
     s = apply(s, net(320, 0));
     s = apply(s, net(350, 150));
-    s = apply(s, net(360, 150)); // unchanged fault: no entry
+    s = apply(s, net(360, 150));
     s = apply(s, { type: 'error', t_ms: 400, message: 'boom' });
     const texts = s.feed.map((f) => f.text);
     expect(texts.some((t) => t.includes('Offload → Local'))).toBe(true);
@@ -194,7 +194,7 @@ describe('event feed + overview', () => {
     s = apply(s, { ...(stats(200, 12) as object), groups: [{ workload: 'blur', target: 'cpu', count: 1, misses: 1,
       fallbacks: 0, errors: 0, probes: 0, p50_ms: 5, p95_ms: 12, max_ms: 12, predicted_mean_ms: 1 }] } as EngineEvent);
     o = selectOverview(s);
-    expect(o.missPct).toBeCloseTo(25); // 1 miss of 4 tasks
+    expect(o.missPct).toBeCloseTo(25);
     expect(o.p95).toBe(12);
     expect(o.p95Spark).toEqual([8, 12]);
   });

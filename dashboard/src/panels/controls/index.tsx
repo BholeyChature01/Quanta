@@ -5,7 +5,6 @@ import { useDash } from '../../data/store';
 
 const fmt = (v: number, d = 1) => v.toFixed(d);
 
-/** Laptop-only GPU contention demo (Phase 2): start/stop, policy, GPU hog. */
 export function ControlsPanel() {
   const c = useDash(selectControls);
   const [policy, setPolicy] = useState<'quanta' | 'gpu'>('quanta');

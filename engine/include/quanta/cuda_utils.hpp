@@ -22,7 +22,6 @@
 namespace quanta {
 namespace cuda {
 
-/// RAII wrapper for device memory allocated with cudaMalloc.
 template <typename T>
 class DeviceBuffer {
  public:
@@ -56,7 +55,6 @@ class DeviceBuffer {
     }
   }
 
-  /// Grow-only: reallocates only when `count` exceeds the current size (contents not kept).
   void ensure(size_t count) {
     if (count > count_) allocate(count);
   }
@@ -79,7 +77,6 @@ class DeviceBuffer {
   size_t count_ = 0;
 };
 
-/// RAII wrapper for pinned host memory allocated with cudaMallocHost (§6.1).
 template <typename T>
 class PinnedBuffer {
  public:
@@ -113,7 +110,6 @@ class PinnedBuffer {
     }
   }
 
-  /// Grow-only: reallocates only when `count` exceeds the current size (contents not kept).
   void ensure(size_t count) {
     if (count > count_) allocate(count);
   }
@@ -136,7 +132,6 @@ class PinnedBuffer {
   size_t count_ = 0;
 };
 
-/// RAII wrapper for cudaStream_t.
 class CudaStream {
  public:
   CudaStream() { QUANTA_CUDA_CHECK(cudaStreamCreate(&stream_)); }
@@ -151,7 +146,6 @@ class CudaStream {
   cudaStream_t stream_ = nullptr;
 };
 
-/// RAII wrapper for cudaEvent_t.
 class CudaEvent {
  public:
   CudaEvent() { QUANTA_CUDA_CHECK(cudaEventCreate(&event_)); }
@@ -177,7 +171,7 @@ class CudaEvent {
   cudaEvent_t event_ = nullptr;
 };
 
-}  // namespace cuda
-}  // namespace quanta
+}
+}
 
-#endif  // QUANTA_HAS_CUDA
+#endif

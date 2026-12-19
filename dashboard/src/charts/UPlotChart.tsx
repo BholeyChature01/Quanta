@@ -3,13 +3,11 @@ import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 
 interface Props {
-  /** Builds options for a given size; called again only when `configKey` changes. */
   options: (width: number, height: number) => uPlot.Options;
   data: uPlot.AlignedData;
   configKey: string;
 }
 
-/** Canvas chart that fills its parent; data updates use setData (no re-create). */
 export function UPlotChart({ options, data, configKey }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const plot = useRef<uPlot | null>(null);
@@ -19,7 +17,6 @@ export function UPlotChart({ options, data, configKey }: Props) {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    // The legend (live values) sits under the canvas: give the canvas what is left.
     const fit = () => {
       const { width, height } = el.getBoundingClientRect();
       const legend = el.querySelector<HTMLElement>('.u-legend')?.offsetHeight ?? 0;

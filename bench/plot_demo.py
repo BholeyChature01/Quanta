@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Summarise and plot the Phase 2 GPU-contention demo (bench/results/demo_<policy>.csv).
-
-Usage: python bench/plot_demo.py <results_dir>
-Prints per policy: deadline misses, latency p50/p95/p99, median prediction error,
-reaction frames after hog on/off; writes <results_dir>/demo_timeline.svg.
-"""
 import csv
 import glob
 import os
@@ -22,7 +16,6 @@ def load(path):
 
 
 def reaction_frames(rows, workload):
-    """Frames from hog-on to first non-GPU placement, and from hog-off back to GPU."""
     task = sorted((r for r in rows if r["workload"] == workload and r["status"] != "probe"),
                   key=lambda r: int(r["frame"]))
     hog_frames = [int(r["frame"]) for r in task if r["hog"] == "1"]
@@ -31,7 +24,7 @@ def reaction_frames(rows, workload):
     on, off = min(hog_frames), max(hog_frames) + 1
     before = [r for r in task if int(r["frame"]) < on]
     if not before or before[-1]["target"] != "gpu":
-        return None, None  # not on GPU when the hog started: nothing to react to
+        return None, None
     leave = next((int(r["frame"]) - on for r in task if int(r["frame"]) >= on and r["target"] != "gpu"), None)
     back = next((int(r["frame"]) - off for r in task if int(r["frame"]) >= off and r["target"] == "gpu"), None)
     return leave, back

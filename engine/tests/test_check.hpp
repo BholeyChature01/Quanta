@@ -3,7 +3,6 @@
 #include <cmath>
 #include <iostream>
 
-// Shared assertion macros for the test executable (one failure counter across files).
 inline int g_failures = 0;
 
 #define EXPECT_TRUE(cond)                                                              \
@@ -23,6 +22,5 @@ inline int g_failures = 0;
     }                                                                                  \
   } while (0)
 
-// Dashboard-track tests (test_dashboard.cpp).
 void run_dashboard_tests();
 void run_robot_service_tests();

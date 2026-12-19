@@ -1,4 +1,3 @@
-// Desktop TCP socket as a quanta::ByteStream, to run WsClient against a real server in tests.
 #pragma once
 
 #ifdef _WIN32
@@ -42,7 +41,6 @@ class SocketStream : public quanta::ByteStream {
   }
   bool isOpen() override {
     if (s_ == QUANTA_BAD_SOCK) return false;
-    // Readable with nothing to read = peer closed.
     fd_set r;
     FD_ZERO(&r);
     FD_SET(s_, &r);

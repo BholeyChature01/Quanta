@@ -6,7 +6,6 @@ import { useDash, type DashState } from '../../data/store';
 import { axis, filled, line } from '../../charts/axes';
 import { targetColor, tokens } from '../../theme/tokens';
 
-// Latest hog bands for the charts' draw hook (charts are not re-created when bands change).
 const hogBands: { current: DashState['hogBands'] } = { current: [] };
 
 const drawBands = (u: uPlot) => {
