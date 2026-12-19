@@ -1,10 +1,10 @@
 #include "quanta/config.hpp"
-#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/executors/executor.hpp"
-#include "quanta/workloads/gpu_hog.hpp"
 #include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/scheduler/scheduler.hpp"
 #include "quanta/workload.hpp"
+#include "quanta/workloads/gpu_hog.hpp"
 #include "test_check.hpp"
 
 #include <chrono>

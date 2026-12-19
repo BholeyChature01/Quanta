@@ -2,8 +2,8 @@
 
 #include <utility>
 
-#include "quanta/profiler/cpu_monitor.hpp"
 #include "quanta/net/robot_server.hpp"
+#include "quanta/profiler/cpu_monitor.hpp"
 #include "quanta/workload.hpp"
 
 namespace quanta {

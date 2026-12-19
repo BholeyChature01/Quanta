@@ -7,11 +7,11 @@
 #include <memory>
 #include <thread>
 
-#include "quanta/scheduler/cost_model.hpp"
-#include "quanta/profiler/cpu_monitor.hpp"
-#include "quanta/telemetry/events.hpp"
-#include "quanta/profiler/gpu_monitor.hpp"
 #include "quanta/demo/session.hpp"
+#include "quanta/profiler/cpu_monitor.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/scheduler/cost_model.hpp"
+#include "quanta/telemetry/events.hpp"
 #include "quanta/telemetry/telemetry.hpp"
 #include "quanta/workload.hpp"
 
