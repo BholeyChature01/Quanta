@@ -1,7 +1,5 @@
 name: release
 
-# On a v* tag: build the engine with CUDA per platform, pack the three npm packages and the
-# ESP32 library zip, and attach them to a GitHub release. Publishing to npm stays a manual step.
 on:
   push:
     tags: ['v*']
@@ -15,7 +13,7 @@ jobs:
         include:
           - os: windows-latest
             plat: win32-x64
-          - os: ubuntu-22.04 # older glibc than ubuntu-latest, so the binary runs on more distros
+          - os: ubuntu-22.04
             plat: linux-x64
     runs-on: ${{ matrix.os }}
     steps:

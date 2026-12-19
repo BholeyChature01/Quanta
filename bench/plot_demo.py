@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Summarise and plot the Phase 2 GPU-contention demo (bench/results/demo_<policy>.csv).
-
-Usage: python bench/plot_demo.py <results_dir>
-Prints per policy: deadline misses, latency p50/p95/p99, median prediction error,
-reaction frames after hog on/off; writes <results_dir>/demo_timeline.svg.
-"""
 import csv
 import glob
 import os
@@ -15,14 +9,11 @@ from plot_crossover import percentile_sorted
 
 COLORS = {"cpu": "#2563eb", "gpu": "#16a34a", "fallback": "#dc2626"}
 
-
 def load(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
 
-
 def reaction_frames(rows, workload):
-    """Frames from hog-on to first non-GPU placement, and from hog-off back to GPU."""
     task = sorted((r for r in rows if r["workload"] == workload and r["status"] != "probe"),
                   key=lambda r: int(r["frame"]))
     hog_frames = [int(r["frame"]) for r in task if r["hog"] == "1"]
@@ -31,11 +22,10 @@ def reaction_frames(rows, workload):
     on, off = min(hog_frames), max(hog_frames) + 1
     before = [r for r in task if int(r["frame"]) < on]
     if not before or before[-1]["target"] != "gpu":
-        return None, None  # not on GPU when the hog started: nothing to react to
+        return None, None
     leave = next((int(r["frame"]) - on for r in task if int(r["frame"]) >= on and r["target"] != "gpu"), None)
     back = next((int(r["frame"]) - off for r in task if int(r["frame"]) >= off and r["target"] == "gpu"), None)
     return leave, back
-
 
 def summarise(policy, rows):
     tasks = [r for r in rows if r["status"] == "ok"]
@@ -66,7 +56,6 @@ def summarise(policy, rows):
                 placed[(r["hog"], r["target"])] += 1
         print(f"   {wl:>7}: reaction frames leave-gpu={leave} back-to-gpu={back}; placements "
               + ", ".join(f"{'hog' if h == '1' else 'idle'}/{t}={n}" for (h, t), n in sorted(placed.items())))
-
 
 def write_svg(by_policy, out_svg):
     workloads = sorted({r["workload"] for rows in by_policy.values() for r in rows})
@@ -114,7 +103,6 @@ def write_svg(by_policy, out_svg):
     with open(out_svg, "w") as f:
         f.write("\n".join(out))
 
-
 def main():
     results_dir = sys.argv[1] if len(sys.argv) > 1 else "bench/results"
     paths = sorted(glob.glob(os.path.join(results_dir, "demo_*.csv")))
@@ -132,7 +120,6 @@ def main():
     write_svg(by_policy, out_svg)
     print(f"wrote {out_svg}")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

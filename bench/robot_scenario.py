@@ -1,19 +1,3 @@
-"""Robot link scenario (Phase 3): engine `live` + simulated robot over localhost WebSocket.
-
-Timeline (seconds after the sim robot starts):
-   0  normal link            -> robot reaches Offload, laptop runs `follow`
-   4  +150 ms delay           -> engine moves the task onto the robot
-   8  delay removed           -> back to the laptop once RTT p95 recovers (window = rtt_window pings)
-  12  link cut                -> robot: Offload -> Local within the watchdog
-  14  ball hidden (to 16)     -> fallback has no target: Local -> SafeStop
-  16  ball visible            -> SafeStop -> Local
-  17  link restored           -> Local -> Offload
-  24  end
-
-Usage: python bench/robot_scenario.py [--engine build/quanta-engine.exe]
-       [--sim build/robot/quanta-sim-robot.exe] [--port 17890] [--out bench/results/robot_scenario.json]
-Exit code 1 if a check fails. Prints the transitions and reaction times.
-"""
 import argparse
 import json
 import os
@@ -23,11 +7,9 @@ import sys
 import threading
 import time
 
-# Same as the CLI: idle OpenMP threads sleep instead of spin (the engine inherits this).
 os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
 
 EXE = ".exe" if os.name == "nt" else ""
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -69,7 +51,6 @@ def main():
     eng.stdin.flush()
     eng.wait(timeout=15)
 
-    # Robot-side transitions (sim clock = seconds since the sim started).
     modes, placements = [], []
     for line in sim_lines:
         m = re.match(r"\[t=([\d.]+)\] mode (\w+) -> (\w+) \((.*)\)", line)
@@ -133,7 +114,6 @@ def main():
     for name, ok in checks:
         print(("PASS " if ok else "FAIL ") + name)
     return 0 if all(ok for _, ok in checks) else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

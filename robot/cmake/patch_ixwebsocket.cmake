@@ -1,6 +1,3 @@
-# QUANTA patch for IXWebSocket: set TCP_NODELAY on sockets the server accepts (the client side
-# already does). Without it, small COMMAND messages from the engine can wait for a delayed ACK
-# (up to 200 ms on Windows), which breaks the robot's latency budget. Idempotent.
 set(f "${SRC}/ixwebsocket/IXSocketServer.cpp")
 file(READ "${f}" text)
 string(FIND "${text}" "QUANTA_NODELAY" done)

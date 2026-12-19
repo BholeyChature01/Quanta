@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Generate crossover plots (SVG, and PNG if matplotlib is installed) from QUANTA CSV results."""
-
 import csv
 import glob
 import json
@@ -8,7 +6,6 @@ import math
 import os
 import sys
 from collections import defaultdict
-
 
 def percentile_sorted(vals, p):
     if not vals:
@@ -19,16 +16,14 @@ def percentile_sorted(vals, p):
     frac = idx - lo
     return vals[lo] * (1.0 - frac) + vals[hi] * frac
 
-
 def load_results(results_dir):
-    # data[workload][target][size] -> list of total_ms
     data = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     units = {}
     for path in sorted(glob.glob(os.path.join(results_dir, "*.csv"))):
         with open(path, newline="", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             if "total_ms" not in (reader.fieldnames or []):
-                continue  # not a §6.4 bench CSV (e.g. demo_*.csv)
+                continue
             for row in reader:
                 wl = row["workload"]
                 tgt = row["target"]
@@ -37,7 +32,6 @@ def load_results(results_dir):
                 data[wl][tgt][sz].append(total_ms)
                 units[wl] = row["unit"]
     return data, units
-
 
 def load_fits(fits_path):
     fits = {}
@@ -48,7 +42,6 @@ def load_fits(fits_path):
     for item in doc.get("fits", []):
         fits[(item["workload"], item["target"])] = item
     return fits
-
 
 def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
     width, height = 760, 440
@@ -77,7 +70,6 @@ def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
     if max_log_x <= min_log_x:
         max_log_x = min_log_x + 1.0
 
-    # Use log10 y-axis if dynamic range > 20x, else linear
     min_y = min(p[1] for pts in series.values() for p in pts)
     use_log_y = (max_y / max(min_y, 1e-6)) > 20.0
     if use_log_y:
@@ -103,7 +95,6 @@ def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
         f'<rect x="{pad_l}" y="{pad_t}" width="{pw}" height="{ph}" fill="#f9fafb" stroke="#d1d5db"/>',
     ]
 
-    # X ticks (powers of two)
     for sz in all_sizes:
         xp = x_px(sz)
         label = f"{sz//1024}k" if sz >= 1024 and sz < 1048576 else (f"{sz//1048576}M" if sz >= 1048576 else str(sz))
@@ -112,7 +103,6 @@ def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
             f'<text x="{xp:.1f}" y="{pad_t+ph+18}" text-anchor="middle" font-size="10" fill="#4b5563">{label}</text>'
         )
 
-    # Y ticks
     for i in range(5):
         frac = i / 4.0
         if use_log_y:
@@ -125,7 +115,6 @@ def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
             f'<text x="{pad_l-8}" y="{yp+4:.1f}" text-anchor="end" font-size="10" fill="#4b5563">{val:.2g}</text>'
         )
 
-    # Plot series
     legend_x = pad_l + 14
     legend_y = pad_t + 18
     for idx, (tgt, pts) in enumerate(sorted(series.items())):
@@ -139,7 +128,6 @@ def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
         for sz, p50, _ in pts:
             lines.append(f'<circle cx="{x_px(sz):.1f}" cy="{y_px(p50):.1f}" r="3.2" fill="{col}"/>')
 
-        # Fitted line if present
         fit = fits.get((wl, tgt))
         ly = legend_y + idx * 18
         fit_txt = ""
@@ -164,7 +152,6 @@ def write_svg_plot(wl, unit, tgt_map, fits, out_svg):
         f.write("\n".join(lines))
     print(f"[PLOT] Wrote {out_svg}")
 
-
 def main():
     results_dir = sys.argv[1] if len(sys.argv) > 1 else "bench/results"
     data, units = load_results(results_dir)
@@ -176,7 +163,6 @@ def main():
         out_svg = os.path.join(results_dir, f"{wl}_crossover.svg")
         write_svg_plot(wl, units.get(wl, "units"), tgt_map, fits, out_svg)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
