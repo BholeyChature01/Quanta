@@ -169,7 +169,7 @@ def contention(res):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="README figures from measured results (no hand-entered numbers).")
     ap.add_argument("--results", default=os.path.join("bench", "results"))
     ap.add_argument("--out", default="assets")
     a = ap.parse_args()
