@@ -5,9 +5,9 @@
 #include <thread>
 
 #include "quanta/net/link_model.hpp"
-#include "quanta/quanta.h"  // robot library + WsTransport (the robot side)
 #include "quanta/net/robot_brain.hpp"
 #include "quanta/net/robot_server.hpp"
+#include "quanta/quanta.h"  // robot library + WsTransport (the robot side)
 #include "test_check.hpp"
 
 using namespace quanta;

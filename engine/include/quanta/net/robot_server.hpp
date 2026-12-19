@@ -13,9 +13,9 @@
 #include <vector>
 
 #include "quanta/config.hpp"
-#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/net/link_model.hpp"
 #include "quanta/net/robot_brain.hpp"
+#include "quanta/scheduler/cost_model.hpp"
 
 namespace ix {
 class WebSocket;

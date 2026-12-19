@@ -9,9 +9,9 @@
 #include <vector>
 
 #include "quanta/config.hpp"
-#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/net/link_model.hpp"
 #include "quanta/protocol.h"
+#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/scheduler/scheduler.hpp"
 #include "quanta/workload.hpp"
 

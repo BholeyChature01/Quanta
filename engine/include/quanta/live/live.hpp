@@ -11,11 +11,11 @@
 #include <thread>
 
 #include "quanta/config.hpp"
+#include "quanta/demo/session.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
 #include "quanta/scheduler/cost_model.hpp"
 #include "quanta/telemetry/events.hpp"
-#include "quanta/profiler/gpu_monitor.hpp"
 #include "quanta/telemetry/json_line.hpp"
-#include "quanta/demo/session.hpp"
 #include "quanta/telemetry/telemetry.hpp"
 
 namespace quanta {

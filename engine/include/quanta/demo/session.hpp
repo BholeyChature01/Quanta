@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "quanta/config.hpp"
-#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/executors/executor.hpp"
 #include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/scheduler/scheduler.hpp"
 #include "quanta/telemetry/telemetry.hpp"
 #include "quanta/workload.hpp"
