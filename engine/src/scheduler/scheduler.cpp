@@ -1,4 +1,4 @@
-#include "quanta/scheduler.hpp"
+#include "quanta/scheduler/scheduler.hpp"
 
 #include <limits>
 

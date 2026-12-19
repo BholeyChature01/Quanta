@@ -1,5 +1,5 @@
-#include "quanta/cost_model.hpp"
-#include "quanta/gpu_hog.hpp"
+#include "quanta/scheduler/cost_model.hpp"
+#include "quanta/workloads/gpu_hog.hpp"
 
 #include <algorithm>
 #include <cmath>

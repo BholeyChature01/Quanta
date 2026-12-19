@@ -1,7 +1,7 @@
-#include "quanta/benchmark_runner.hpp"
+#include "quanta/bench/benchmark_runner.hpp"
 #include "quanta/config.hpp"
-#include "quanta/demo.hpp"
-#include "quanta/live.hpp"
+#include "quanta/demo/demo.hpp"
+#include "quanta/live/live.hpp"
 
 #include <exception>
 #include <cstdlib>

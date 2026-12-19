@@ -4,10 +4,10 @@
 #include <cmath>
 #include <thread>
 
-#include "quanta/link_model.hpp"
+#include "quanta/net/link_model.hpp"
 #include "quanta/quanta.h"  // robot library + WsTransport (the robot side)
-#include "quanta/robot_brain.hpp"
-#include "quanta/robot_server.hpp"
+#include "quanta/net/robot_brain.hpp"
+#include "quanta/net/robot_server.hpp"
 #include "test_check.hpp"
 
 using namespace quanta;

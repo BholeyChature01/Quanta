@@ -1,4 +1,4 @@
-#include "quanta/gpu_monitor.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
 
 #include "quanta/workload.hpp"
 

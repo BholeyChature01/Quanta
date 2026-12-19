@@ -1,4 +1,4 @@
-#include "quanta/telemetry.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 
 #include <algorithm>
 #include <map>

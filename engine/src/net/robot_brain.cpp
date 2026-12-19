@@ -1,11 +1,11 @@
-#include "quanta/robot_brain.hpp"
+#include "quanta/net/robot_brain.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 
 #include "quanta/follow.h"
-#include "quanta/telemetry.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 
 namespace quanta {
 

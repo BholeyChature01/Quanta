@@ -1,4 +1,4 @@
-#include "quanta/cpu_monitor.hpp"
+#include "quanta/profiler/cpu_monitor.hpp"
 
 #include <cstdint>
 

@@ -10,10 +10,10 @@
 #include <vector>
 
 #include "quanta/config.hpp"
-#include "quanta/gpu_monitor.hpp"
-#include "quanta/robot_brain.hpp"
-#include "quanta/session.hpp"
-#include "quanta/telemetry.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/net/robot_brain.hpp"
+#include "quanta/demo/session.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 
 namespace quanta {
 

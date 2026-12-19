@@ -1,9 +1,9 @@
-#include "quanta/live.hpp"
+#include "quanta/live/live.hpp"
 
 #include <utility>
 
-#include "quanta/cpu_monitor.hpp"
-#include "quanta/robot_server.hpp"
+#include "quanta/profiler/cpu_monitor.hpp"
+#include "quanta/net/robot_server.hpp"
 #include "quanta/workload.hpp"
 
 namespace quanta {

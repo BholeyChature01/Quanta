@@ -1,11 +1,11 @@
-#include "quanta/session.hpp"
+#include "quanta/demo/session.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <utility>
 
-#include "quanta/gpu_hog.hpp"
+#include "quanta/workloads/gpu_hog.hpp"
 
 namespace quanta {
 namespace {

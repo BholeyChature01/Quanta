@@ -8,11 +8,11 @@
 #include <vector>
 
 #include "quanta/config.hpp"
-#include "quanta/cost_model.hpp"
-#include "quanta/executor.hpp"
-#include "quanta/gpu_monitor.hpp"
-#include "quanta/scheduler.hpp"
-#include "quanta/telemetry.hpp"
+#include "quanta/scheduler/cost_model.hpp"
+#include "quanta/executors/executor.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/scheduler/scheduler.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 #include "quanta/workload.hpp"
 
 namespace quanta {

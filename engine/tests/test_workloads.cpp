@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "quanta/config.hpp"
-#include "quanta/scheduler.hpp"
+#include "quanta/scheduler/scheduler.hpp"
 #include "quanta/workloads/blur.hpp"
 #include "quanta/workloads/matmul.hpp"
 #include "quanta/workloads/voxel.hpp"

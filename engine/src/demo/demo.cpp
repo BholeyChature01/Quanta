@@ -1,4 +1,4 @@
-#include "quanta/demo.hpp"
+#include "quanta/demo/demo.hpp"
 
 #include <chrono>
 #include <fstream>
@@ -7,12 +7,12 @@
 #include <memory>
 #include <thread>
 
-#include "quanta/cost_model.hpp"
-#include "quanta/cpu_monitor.hpp"
-#include "quanta/events.hpp"
-#include "quanta/gpu_monitor.hpp"
-#include "quanta/session.hpp"
-#include "quanta/telemetry.hpp"
+#include "quanta/scheduler/cost_model.hpp"
+#include "quanta/profiler/cpu_monitor.hpp"
+#include "quanta/telemetry/events.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/demo/session.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 #include "quanta/workload.hpp"
 
 namespace quanta {

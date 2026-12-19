@@ -11,7 +11,7 @@
 #include <thread>
 
 #include "quanta/config.hpp"
-#include "quanta/cost_model.hpp"
+#include "quanta/scheduler/cost_model.hpp"
 #include "quanta/workload.hpp"
 
 namespace quanta {

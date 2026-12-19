@@ -1,6 +1,6 @@
-#include "quanta/benchmark_runner.hpp"
-#include "quanta/cost_model.hpp"
-#include "quanta/scheduler.hpp"
+#include "quanta/bench/benchmark_runner.hpp"
+#include "quanta/scheduler/cost_model.hpp"
+#include "quanta/scheduler/scheduler.hpp"
 
 #include <algorithm>
 #include <chrono>

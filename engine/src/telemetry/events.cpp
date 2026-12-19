@@ -1,8 +1,8 @@
-#include "quanta/events.hpp"
+#include "quanta/telemetry/events.hpp"
 
 #include <iostream>
 
-#include "quanta/json_line.hpp"
+#include "quanta/telemetry/json_line.hpp"
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN

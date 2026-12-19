@@ -5,15 +5,15 @@
 #include <thread>
 #include <vector>
 
-#include "quanta/cpu_monitor.hpp"
-#include "quanta/gpu_monitor.hpp"
-#include "quanta/json_line.hpp"
-#include "quanta/session.hpp"
-#include "quanta/events.hpp"
-#include "quanta/live.hpp"
+#include "quanta/profiler/cpu_monitor.hpp"
+#include "quanta/profiler/gpu_monitor.hpp"
+#include "quanta/telemetry/json_line.hpp"
+#include "quanta/demo/session.hpp"
+#include "quanta/telemetry/events.hpp"
+#include "quanta/live/live.hpp"
 #include <limits>
 #include <sstream>
-#include "quanta/telemetry.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 #include "test_check.hpp"
 
 namespace {

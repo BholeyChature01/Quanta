@@ -1,4 +1,4 @@
-#include "quanta/json_line.hpp"
+#include "quanta/telemetry/json_line.hpp"
 
 #include <cmath>
 #include <cstdio>

@@ -1,5 +1,5 @@
 #include "quanta/cuda_utils.hpp"
-#include "quanta/gpu_hog.hpp"
+#include "quanta/workloads/gpu_hog.hpp"
 #include "quanta/workload.hpp"
 
 #include <atomic>

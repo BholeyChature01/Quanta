@@ -1,10 +1,10 @@
-#include "quanta/link_model.hpp"
+#include "quanta/net/link_model.hpp"
 
 #include <algorithm>
 #include <limits>
 #include <vector>
 
-#include "quanta/telemetry.hpp"
+#include "quanta/telemetry/telemetry.hpp"
 
 namespace quanta {
 
